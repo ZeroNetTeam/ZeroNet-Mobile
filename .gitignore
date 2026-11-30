@@ -38,3 +38,6 @@ tools/feed-eval/*.json
 tools/feed-eval/plain/
 tools/feed-eval/cfg/
 tools/feed-eval/__pycache__/
+
+# Throwaway build cache root; never part of the tree.
+tmpdisk/
