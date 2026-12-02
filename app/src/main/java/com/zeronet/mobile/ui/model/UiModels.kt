@@ -79,6 +79,8 @@ fun protocolLabel(p: String): String = when (p.lowercase(Locale.ROOT)) {
     "anytls" -> "AnyTLS"
     "zerov1", "tide" -> "ZeroV1"
     "masterdns" -> "MasterDnsVPN"
+    "psiphon" -> "Psiphon"
+    "aether" -> "Aether"
     "socks", "socks5" -> "SOCKS5"
     "wireguard", "wg" -> "WireGuard"
     "amnezia-wg" -> "AmneziaWG"

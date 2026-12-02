@@ -21,12 +21,11 @@ signing.properties
 *.aar
 app/release/output.json
 
-# Native libraries produced from native/ by the cargo-ndk Gradle task
+# Native libraries produced from Zray-Core by the cargo-ndk Gradle task
 app/src/main/jniLibs/
 
-# Rust: build output, and the file Zray-Core/tools/link-local.sh writes
+# Rust (if Zray-Core is checked out here as a submodule)
 target/
-native/.cargo/
 
 # OS / desktop noise
 .DS_Store
@@ -38,6 +37,3 @@ tools/feed-eval/*.json
 tools/feed-eval/plain/
 tools/feed-eval/cfg/
 tools/feed-eval/__pycache__/
-
-# Throwaway build cache root; never part of the tree.
-tmpdisk/

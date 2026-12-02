@@ -13,7 +13,7 @@ object ProtocolBannerFx {
     const val UNKNOWN = "CUSTOM?"
 
     /** Protocols whose carrier is part of their name: no transport or security is added to them. */
-    private val SELF_CONTAINED = setOf("hysteria2", "hy2", "tuic", "juicity", "anytls", "zerov1", "tide", "masterdns", "amnezia-wg", "wireguard", "socks", "tor", "freedom")
+    private val SELF_CONTAINED = setOf("hysteria2", "hy2", "tuic", "juicity", "anytls", "zerov1", "tide", "masterdns", "amnezia-wg", "wireguard", "socks", "tor", "freedom", "psiphon", "aether")
 
     private fun protocolName(protocol: String): String? = when (protocol.trim().lowercase()) {
         "vless" -> "VLESS"
@@ -27,6 +27,8 @@ object ProtocolBannerFx {
         "anytls" -> "ANYTLS"
         "zerov1", "tide" -> "ZEROV1"
         "masterdns" -> "MASTERDNSVPN"
+        "psiphon" -> "PSIPHON"
+        "aether" -> "AETHER"
         "amnezia-wg", "wireguard" -> "WIREGUARD"
         "socks" -> "SOCKS5"
         "tor" -> "TOR"
@@ -131,6 +133,8 @@ object ProtocolBannerFx {
         "socks" to Look(0xFFC9D6FF, "serif-monospace", true, 1.5f),
         "tor" to Look(0xFFC04DFF, "serif", false, 4.0f),
         "freedom" to Look(0xFFB8FF3D, "sans-serif-light", false, 3.5f),
+        "psiphon" to Look(0xFF37F5C8, "sans-serif-condensed", true, 2.5f),
+        "aether" to Look(0xFFB46BFF, "sans-serif-black", false, 3.0f),
     )
 
     /** The look of a config nobody has a name for. */

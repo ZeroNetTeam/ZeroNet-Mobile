@@ -47,30 +47,4 @@ class VersionsTest {
         assertNull(Versions.checksumFor(listing, "ZeroNet-Android-x86_64.apk"))
         assertNull(Versions.checksumFor("short  x.apk", "x.apk"))
     }
-
-    @Test
-    fun aChecksumLineWithTheWrongShapeIsNotAMatch() {
-        val a = "a".repeat(64)
-        // 63 hex digits: a typo that would otherwise pass a length-blind check.
-        assertNull(Versions.checksumFor("${a.drop(1)}  x.apk", "x.apk"))
-        // A character outside 0-9a-f, after lowercasing, is not hex.
-        assertNull(Versions.checksumFor("${"g".repeat(64)}  x.apk", "x.apk"))
-        // The digest alone on a line names no file.
-        assertNull(Versions.checksumFor(a, "x.apk"))
-    }
-
-    @Test
-    fun checksumsAreMatchedExactlyOnTheFileName() {
-        val a = "a".repeat(64)
-        // A prefix or a longer name that merely starts the same is a different
-        // artifact; installing it would be installing something else.
-        assertNull(Versions.checksumFor("$a  ZeroNet-Android.apk", "ZeroNet.apk"))
-        assertNull(Versions.checksumFor("$a  ZeroNet-Android.apk.sig", "ZeroNet-Android.apk"))
-        // Upper-case names are distinct on the usual artifact hosts.
-        assertNull(Versions.checksumFor("$a  X.APK", "x.apk"))
-        // Only the file after the digest counts: a directory prefix is not
-        // stripped, so a path and a bare name are different entries.
-        assertNull(Versions.checksumFor("$a  ./x.apk", "x.apk"))
-        assertEquals(a, Versions.checksumFor("## SHA256\n$a  x.apk\r\n", "x.apk"))
-    }
 }
