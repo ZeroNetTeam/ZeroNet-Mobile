@@ -26,6 +26,7 @@ app/src/main/jniLibs/
 
 # Rust (if Zray-Core is checked out here as a submodule)
 target/
+/native/.cargo/config.toml
 
 # OS / desktop noise
 .DS_Store

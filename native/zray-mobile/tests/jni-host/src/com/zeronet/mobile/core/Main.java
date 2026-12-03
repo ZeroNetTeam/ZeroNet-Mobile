@@ -1,10 +1,17 @@
 package com.zeronet.mobile.core;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -52,6 +59,64 @@ public final class Main {
         }
     }
 
+    private static void checkPsiphon() throws Exception {
+        // A signed-list profile must reach the native Psiphon engine and use
+        // the Android socket-protection callback. No Internet is needed:
+        // the list endpoint deliberately returns an empty successful list.
+        try (var list = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            list.setSoTimeout(8_000);
+            String key = Base64.getEncoder().encodeToString(new byte[32]);
+            String settings = "{\"remoteServerListUrls\":[\"http://127.0.0.1:" + list.getLocalPort()
+                    + "/list\"],\"serverEntrySignaturePublicKey\":\"" + key + "\"}";
+            String payload = Base64.getUrlEncoder().withoutPadding()
+                    .encodeToString(settings.getBytes(StandardCharsets.UTF_8));
+            String link = "aether://profile/" + payload + "#mobile%20fixture";
+            String parsed = ZrayNative.parseLinks(link);
+            check(parsed.contains("\"protocol\":\"psiphon\"")
+                    && parsed.contains("\"name\":\"mobile fixture\"")
+                    && parsed.contains("\"rejected\":0"),
+                    "Aether profile normalizes to Psiphon over JNI");
+
+            String request = "{\"links\":[\"" + link + "\"]";
+            String built = ZrayNative.buildConfig(request + ",\"mode\":\"vpn\"}");
+            check(built.startsWith("{\"config\":") && built.contains("\"tun-in\"")
+                    && built.contains("\"link\":\"" + link + "\"")
+                    && built.contains("\"tag\":\"proxy\""),
+                    "Psiphon profile becomes a native VPN outbound with its signed-list settings");
+
+            int protectedBefore = ZrayNative.PROTECT_CALLS.get();
+            var requestLine = new CompletableFuture<String>();
+            Thread responder = new Thread(() -> {
+                try (var stream = list.accept()) {
+                    stream.setSoTimeout(2_000);
+                    var reader = new BufferedReader(new InputStreamReader(stream.getInputStream(), StandardCharsets.US_ASCII));
+                    String first = reader.readLine();
+                    for (String line; (line = reader.readLine()) != null && !line.isEmpty(); ) {
+                        // Drain the HTTP request headers before responding.
+                    }
+                    stream.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n"
+                            + "Connection: close\r\n\r\n[]").getBytes(StandardCharsets.US_ASCII));
+                    requestLine.complete(first);
+                } catch (Exception e) {
+                    requestLine.completeExceptionally(e);
+                }
+            }, "psiphon-list-fixture");
+            responder.setDaemon(true);
+            responder.start();
+            Collector psiphon = new Collector();
+            long handle = ZrayNative.testLinks(request
+                    + ",\"timeout_ms\":5000,\"confirm_tls\":false,\"probe_url\":\"http://127.0.0.1:9/\"}", psiphon);
+            check(handle > 0, "native Psiphon test has a handle");
+            check("GET /list HTTP/1.1".equals(requestLine.get(7, TimeUnit.SECONDS)),
+                    "Psiphon runtime requests the configured list endpoint");
+            check(psiphon.done.await(7, TimeUnit.SECONDS) && psiphon.count("result") == 1
+                    && psiphon.events.stream().anyMatch(event -> event.contains("\"delay_ms\":-1")),
+                    "an empty list yields one bounded failure result");
+            check(ZrayNative.PROTECT_CALLS.get() > protectedBefore,
+                    "Psiphon signed-list socket goes through the VPN protector");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Path dataDir = Files.createTempDirectory("zray-jni-host");
 
@@ -81,6 +146,8 @@ public final class Main {
         String bad = ZrayNative.buildConfig("{\"links\":[]}");
         check(bad.startsWith("{\"error\":"), "buildConfig without links -> {\"error\":...}  " + bad);
         check(ZrayNative.buildConfig("not json").startsWith("{\"error\":"), "buildConfig(garbage) -> error");
+
+        checkPsiphon();
 
         // ---- runtime lifecycle, in proxy mode on private ports
         check(!ZrayNative.isRunning(), "isRunning() false before start");
@@ -118,21 +185,27 @@ public final class Main {
         check(ZrayNative.PROTECT_CALLS.get() > protectBefore,
                 "Rust called ZrayNative.protect for the test socket (from thread '" + ZrayNative.lastProtectThread + "')");
 
-        // ---- cancel a long job
-        Collector longJob = new Collector();
-        String silent = "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@192.0.2.1:443#blackhole";
-        long longHandle = ZrayNative.testLinks("{\"links\":[\"" + silent + "\"],\"timeout_ms\":30000}", longJob);
-        check(longHandle > 0 && longHandle != handle, "second job gets its own handle " + longHandle);
-        Thread.sleep(300);
-        long cancelledAt = System.nanoTime();
-        ZrayNative.cancel(longHandle);
-        check(longJob.done.await(5, TimeUnit.SECONDS), "cancel(handle) -> done arrives");
-        long cancelMs = (System.nanoTime() - cancelledAt) / 1_000_000;
-        check(longJob.events.stream().anyMatch(e -> e.contains("\"reason\":\"cancelled\"")),
-                "done reason is cancelled (" + cancelMs + " ms after cancel)");
-        ZrayNative.cancel(longHandle);
-        ZrayNative.cancel(999_999);
-        check(true, "cancelling finished/unknown handles is harmless");
+        // ---- cancel a long job without relying on a blackholed external IP
+        try (var blackhole = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            blackhole.setSoTimeout(8_000);
+            Collector longJob = new Collector();
+            String silent = "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@127.0.0.1:"
+                    + blackhole.getLocalPort() + "#blackhole";
+            long longHandle = ZrayNative.testLinks("{\"links\":[\"" + silent + "\"],\"timeout_ms\":30000}", longJob);
+            check(longHandle > 0 && longHandle != handle, "second job gets its own handle " + longHandle);
+            try (var accepted = blackhole.accept()) {
+                check(accepted.isConnected(), "the pending job reached the local fixture");
+                long cancelledAt = System.nanoTime();
+                ZrayNative.cancel(longHandle);
+                check(longJob.done.await(5, TimeUnit.SECONDS), "cancel(handle) -> done arrives");
+                long cancelMs = (System.nanoTime() - cancelledAt) / 1_000_000;
+                check(longJob.events.stream().anyMatch(e -> e.contains("\"reason\":\"cancelled\"")),
+                        "done reason is cancelled (" + cancelMs + " ms after cancel)");
+                ZrayNative.cancel(longHandle);
+                ZrayNative.cancel(999_999);
+                check(true, "cancelling finished/unknown handles is harmless");
+            }
+        }
 
         // ---- immediate failure: handle 0 and a single error event
         Collector broken = new Collector();

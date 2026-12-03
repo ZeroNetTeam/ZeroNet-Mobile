@@ -39,6 +39,8 @@ jobs:
       - run: cargo clippy --all-targets --features jni -- -D warnings
       - run: cargo test --all-targets
       - run: cargo test --doc
+      - name: JNI profile, runtime and socket-protection checks
+        run: bash zray-mobile/tests/jni-host/run.sh
 
   policy:
     name: dependency and provenance policy
@@ -87,16 +89,18 @@ jobs:
 
       # The shared library an Android VpnService loads through JNI.
       - name: build the Android library
-        run: cargo build -p zray-mobile --target aarch64-linux-android --release
+        run: cargo build -p zray-mobile --features jni --target aarch64-linux-android --profile release-mobile
         working-directory: native
 
       - name: confirm the exported symbols are present
         run: |
           toolchain="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          so=native/target/aarch64-linux-android/release/libzray_mobile.so
+          so=native/target/aarch64-linux-android/release-mobile/libzray_mobile.so
           test -f "$so"
           for symbol in zray_start zray_stop zray_set_tun_descriptor \
-                        zray_set_protect_callback zray_last_error; do
+                        zray_set_protect_callback zray_last_error \
+                        Java_com_zeronet_mobile_core_ZrayNative_parseLinks \
+                        Java_com_zeronet_mobile_core_ZrayNative_buildConfig; do
             # -D: the release profile strips the static symbol table; the
             # exports a loader resolves live in the dynamic one.
             "$toolchain/llvm-nm" -D --defined-only --extern-only "$so" \

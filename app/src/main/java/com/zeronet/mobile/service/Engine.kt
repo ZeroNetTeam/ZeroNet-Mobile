@@ -158,8 +158,8 @@ object Engine {
         return when (p) {
             ConnectionProfile.Normal, ConnectionProfile.Legacy -> server.security == "tls" || server.security == "reality" ||
                 server.protocol == "hysteria2" || server.protocol == "tuic" ||
-                // Psiphon/Aether run their own tunnel and expose a local
-                // listener; there is no TLS/REALITY field to look at.
+                // Psiphon/Aether authenticate their own tunnel inside Zray,
+                // without using the TLS/REALITY field in a profile summary.
                 server.protocol == "psiphon" || server.protocol == "aether"
             ConnectionProfile.Fast -> true
             ConnectionProfile.Gaming -> server.kind != com.zeronet.mobile.model.ServerKind.Cdn &&

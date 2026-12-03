@@ -97,6 +97,7 @@ fun ServersRoute() {
     ImportSheet(
         visible = importOpen,
         initialText = importText,
+        profiles = servers,
         onImport = { text -> controller.engine.import(text) },
         onAddSubscription = { name, url ->
             controller.engine.addSubscription(name, url)
