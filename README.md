@@ -33,6 +33,19 @@ data/          SettingsStore (settings.json)         notification, network track
 - **More working configs join Zray's `leastPing` balancer** through a hot
   reload that never drops the interface.
 
+## Android updates
+
+Published builds check the [official ZeroNet Mobile releases](https://github.com/ZeroNetTeam/ZeroNet-Mobile/releases/latest).
+The in-app updater downloads the appropriate APK over HTTPS, requires the
+release checksum, and checks the installed package name, its newer version,
+and the signing certificate before enabling the **Install** button. Android
+then asks you to confirm the install. A different signer does not override
+the installed app; check the official release instead of uninstalling it.
+
+If an older build cannot find updates, download the latest official APK
+manually. Android can install it over the current app only when it has a
+compatible signing key.
+
 ## Building
 
 **Requirements.**

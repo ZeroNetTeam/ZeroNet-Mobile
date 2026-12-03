@@ -21,11 +21,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Proxy
-import java.net.URL
+import java.net.URI
 import java.security.MessageDigest
 
 /** A release newer than this build. */
@@ -39,8 +40,8 @@ data class ReleaseInfo(
     val apkName: String,
     val apkUrl: String,
     val apkSize: Long,
-    /** From the release's SHA256SUMS.txt, lowercase hex; null if it has none. */
-    val sha256: String?,
+    /** Verified metadata from the official release's SHA256SUMS.txt, lowercase hex. */
+    val sha256: String,
 )
 
 sealed interface UpdateState {
@@ -86,6 +87,7 @@ class AppUpdater private constructor(private val context: Context) {
     @Volatile var proxyPort: () -> Int? = { null }
 
     private var job: Job? = null
+    private var downloadAttempt: Any? = null
 
     /** The version the user chose "Later" on; the automatic check does not offer it again. */
     var dismissedVersion: String?
@@ -103,6 +105,7 @@ class AppUpdater private constructor(private val context: Context) {
         check()
     }
 
+    @Synchronized
     fun check() {
         when (_state.value) {
             is UpdateState.Checking, is UpdateState.Downloading -> return
@@ -122,28 +125,59 @@ class AppUpdater private constructor(private val context: Context) {
         }
     }
 
+    @Synchronized
     fun download() {
         val release = when (val s = _state.value) {
             is UpdateState.Available -> s.release
             is UpdateState.Failed -> s.release
             else -> return
         }
+        val attempt = Any()
+        downloadAttempt = attempt
         _state.value = UpdateState.Downloading(release, 0, release.apkSize)
         job = scope.launch {
-            _state.value = runCatching {
-                val apk = downloadApk(release)
-                if (signedByUs(apk)) UpdateState.Ready(release, apk) else UpdateState.NeedsReinstall(release)
+            val result = runCatching {
+                val apk = downloadApk(release, attempt)
+                try {
+                    if (signedByUs(apk, release)) {
+                        UpdateState.Ready(release, apk)
+                    } else {
+                        apk.delete()
+                        UpdateState.NeedsReinstall(release)
+                    }
+                } catch (e: Exception) {
+                    apk.delete()
+                    throw e
+                }
             }.getOrElse { e ->
                 if (e is CancellationException) throw e
                 Log.w(TAG, "update download failed", e)
                 UpdateState.Failed(release, e.message ?: "unknown error")
             }
+            if (!finishDownload(attempt, result) && result is UpdateState.Ready) result.apk.delete()
         }
     }
 
+    @Synchronized
+    private fun finishDownload(attempt: Any, result: UpdateState): Boolean {
+        if (downloadAttempt !== attempt) return false
+        downloadAttempt = null
+        _state.value = result
+        return true
+    }
+
+    @Synchronized
+    private fun progress(attempt: Any, release: ReleaseInfo, received: Long) {
+        if (downloadAttempt === attempt) {
+            _state.value = UpdateState.Downloading(release, received, release.apkSize)
+        }
+    }
+
+    @Synchronized
     fun cancel() {
         val s = _state.value
         if (s is UpdateState.Downloading) {
+            downloadAttempt = null
             job?.cancel()
             _state.value = UpdateState.Available(s.release)
         }
@@ -168,25 +202,9 @@ class AppUpdater private constructor(private val context: Context) {
 
     // ------------------------------------------------------------ network
 
-    private fun fetchLatest(): ReleaseInfo? {
-        val json = JSONObject(getText("https://api.github.com/repos/$REPO/releases/latest"))
-        val version = json.getString("tag_name").trimStart('v', 'V')
-        if (!Versions.isNewer(version, BuildConfig.VERSION_NAME)) return null
-        val assets = json.optJSONArray("assets") ?: error("the release has no files")
-        val byName = (0 until assets.length()).map { assets.getJSONObject(it) }.associateBy { it.optString("name") }
-        val apk = apkCandidates().firstNotNullOfOrNull { byName[it] } ?: error("the release has no Android app")
-        val sums = byName["SHA256SUMS.txt"]?.optString("browser_download_url")
-            ?.let { runCatching { getText(it) }.getOrNull() }
-        return ReleaseInfo(
-            version = version,
-            page = json.optString("html_url", "https://github.com/$REPO/releases/latest"),
-            notes = Versions.releaseNotes(json.optString("body")),
-            apkName = apk.getString("name"),
-            apkUrl = apk.getString("browser_download_url"),
-            apkSize = apk.optLong("size"),
-            sha256 = sums?.let { Versions.checksumFor(it, apk.getString("name")) },
-        )
-    }
+    private fun fetchLatest(): ReleaseInfo? =
+        UpdateReleasePolicy.parseRelease(JSONObject(getText(UpdateReleasePolicy.LATEST_API)), apkCandidates(),
+            BuildConfig.VERSION_NAME, ::getText)
 
     /** The APK for this phone's CPU first, then the one that runs anywhere. */
     private fun apkCandidates(): List<String> {
@@ -216,86 +234,143 @@ class AppUpdater private constructor(private val context: Context) {
     }
 
     private fun open(url: String, proxy: Proxy): HttpURLConnection {
-        val conn = URL(url).openConnection(proxy) as HttpURLConnection
-        conn.connectTimeout = 15_000
-        conn.readTimeout = 30_000
-        conn.instanceFollowRedirects = true
-        conn.setRequestProperty("User-Agent", "ZeroNet-Android/${BuildConfig.VERSION_NAME}")
-        conn.setRequestProperty("Accept-Encoding", "identity")
-        when (val code = conn.responseCode) {
-            in 200..299 -> {}
-            403, 429 -> { conn.disconnect(); error("GitHub is limiting requests; try again in a while") }
-            404 -> { conn.disconnect(); error("no release was found") }
-            else -> { conn.disconnect(); error("the server answered HTTP $code") }
+        var uri = URI(url)
+        repeat(UpdateReleasePolicy.MAX_REDIRECTS + 1) { hop ->
+            val conn = uri.toURL().openConnection(proxy) as HttpURLConnection
+            conn.connectTimeout = 15_000
+            conn.readTimeout = 30_000
+            conn.instanceFollowRedirects = false
+            conn.setRequestProperty("User-Agent", "ZeroNet-Android/${BuildConfig.VERSION_NAME}")
+            conn.setRequestProperty("Accept-Encoding", "identity")
+            try {
+                when (val code = conn.responseCode) {
+                    200 -> return conn
+                    301, 302, 303, 307, 308 -> {
+                        val next = conn.getHeaderField("Location")?.let { UpdateReleasePolicy.redirect(uri, it) }
+                        if (next == null || hop == UpdateReleasePolicy.MAX_REDIRECTS) {
+                            error("the update server returned an untrusted redirect")
+                        }
+                        uri = next
+                    }
+                    403, 429 -> error("GitHub is limiting requests; try again in a while")
+                    404 -> error("no release was found")
+                    else -> error("the server answered HTTP $code")
+                }
+            } catch (e: Exception) {
+                conn.disconnect()
+                throw e
+            }
+            conn.disconnect()
         }
-        return conn
+        error("the update server returned too many redirects")
     }
 
     private fun getText(url: String): String = onAnyRoute { proxy ->
         val conn = open(url, proxy)
         try {
-            conn.inputStream.use { String(it.readBytes(), Charsets.UTF_8) }
+            conn.inputStream.use { input ->
+                val output = ByteArrayOutputStream()
+                val buffer = ByteArray(8 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    if (output.size() + read > UpdateReleasePolicy.MAX_METADATA_BYTES) {
+                        error("the release metadata is too large")
+                    }
+                    output.write(buffer, 0, read)
+                }
+                output.toString(Charsets.UTF_8.name())
+            }
         } finally {
             conn.disconnect()
         }
     }
 
-    private suspend fun downloadApk(release: ReleaseInfo): File {
+    private suspend fun downloadApk(release: ReleaseInfo, attempt: Any): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() }
-        val target = File(dir, "ZeroNet-${release.version}.apk")
-        val partial = File(dir, "${target.name}.part")
-        val digest = MessageDigest.getInstance("SHA-256")
+        val expiry = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
+        dir.listFiles()?.filter { it.lastModified() < expiry && it.extension in setOf("apk", "part") }
+            ?.forEach { it.delete() }
+        val partial = File.createTempFile("update-", ".part", dir)
         val coroutine = kotlin.coroutines.coroutineContext
-        onAnyRoute { proxy ->
-            digest.reset()
-            val conn = open(release.apkUrl, proxy)
-            try {
-                val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.apkSize
-                var received = 0L
-                var reported = -1
-                conn.inputStream.use { input ->
-                    partial.outputStream().use { out ->
-                        val buf = ByteArray(64 * 1024)
-                        while (true) {
-                            coroutine.ensureActive()
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            out.write(buf, 0, n)
-                            digest.update(buf, 0, n)
-                            received += n
-                            // One report per 0.5% keeps the UI smooth without flooding it.
-                            val step = if (total > 0) (received * 200 / total).toInt() else (received shr 18).toInt()
-                            if (step != reported) {
-                                reported = step
-                                _state.value = UpdateState.Downloading(release, received, total)
+        val digest = MessageDigest.getInstance("SHA-256")
+        var assembled: File? = null
+        try {
+            coroutine.ensureActive()
+            onAnyRoute { proxy ->
+                coroutine.ensureActive()
+                digest.reset()
+                val conn = open(release.apkUrl, proxy)
+                try {
+                    val total = release.apkSize
+                    if (conn.contentLengthLong >= 0 && conn.contentLengthLong != total) {
+                        error("the APK size differs from its official release metadata")
+                    }
+                    var received = 0L
+                    var reported = -1
+                    conn.inputStream.use { input ->
+                        partial.outputStream().use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                coroutine.ensureActive()
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                coroutine.ensureActive()
+                                received += n
+                                if (received > total) error("the APK is larger than its official release metadata")
+                                out.write(buf, 0, n)
+                                digest.update(buf, 0, n)
+                                // One report per 0.5% keeps the UI smooth without flooding it.
+                                val step = (received * 200 / total).toInt()
+                                if (step != reported) {
+                                    reported = step
+                                    progress(attempt, release, received)
+                                }
                             }
                         }
                     }
+                    if (received != total) error("the download was cut off before it finished")
+                } finally {
+                    conn.disconnect()
                 }
-                if (total > 0 && received != total) error("the download was cut off before it finished")
-            } finally {
-                conn.disconnect()
             }
-        }
-        val hash = digest.digest().joinToString("") { "%02x".format(it) }
-        if (release.sha256 != null && hash != release.sha256) {
+            coroutine.ensureActive()
+            val hash = digest.digest().joinToString("") { "%02x".format(it) }
+            if (hash != release.sha256) error("the download is damaged (its checksum does not match)")
+            val target = File.createTempFile("ZeroNet-${release.version}-", ".apk", dir)
+            assembled = target
+            if (!partial.renameTo(target)) error("could not save the download")
+            coroutine.ensureActive()
+            return target
+        } catch (e: Exception) {
+            assembled?.delete()
+            throw e
+        } finally {
             partial.delete()
-            error("the download is damaged (its checksum does not match)")
         }
-        if (!partial.renameTo(target)) error("could not save the download")
-        return target
     }
 
     // ------------------------------------------------------------ signatures
 
-    /** Whether [apk] is signed with the same key as the installed app. */
-    private fun signedByUs(apk: File): Boolean {
+    /** Refuse unrelated, damaged or non-newer archives, even if they use the same signing key. */
+    private fun signedByUs(apk: File, release: ReleaseInfo): Boolean {
         val pm = context.packageManager
-        val installed = signatures(pm.getPackageInfo(context.packageName, signingFlags()))
-        val archive = pm.getPackageArchiveInfo(apk.path, signingFlags())?.let(::signatures) ?: return false
-        return installed.isNotEmpty() && installed == archive
+        val installed = pm.getPackageInfo(context.packageName, signingFlags())
+        val archive = pm.getPackageArchiveInfo(apk.path, signingFlags()) ?: error("the download is not an Android APK")
+        if (!UpdateReleasePolicy.validApkIdentity(
+                archive.packageName, context.packageName, archive.versionName, release.version,
+                versionCode(archive), versionCode(installed),
+            )
+        ) error("the APK is not the expected newer ZeroNet build")
+        val installedSigners = signatures(installed)
+        val archiveSigners = signatures(archive)
+        if (archiveSigners.isEmpty() || installedSigners.isEmpty()) error("could not verify the APK signing certificate")
+        return installedSigners == archiveSigners
     }
+
+    @Suppress("DEPRECATION")
+    private fun versionCode(info: PackageInfo): Long =
+        if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
 
     @Suppress("DEPRECATION")
     private fun signingFlags(): Int =
@@ -313,7 +388,6 @@ class AppUpdater private constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "AppUpdater"
-        const val REPO = "zeghostwriter/ZeroNet"
         private const val KEY_LAST_CHECK = "lastCheck"
         private const val KEY_DISMISSED = "dismissedVersion"
         private const val AUTO_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
@@ -357,10 +431,14 @@ object Versions {
         .toList()
 
     /** A file's hash in a sha256sum listing. */
-    fun checksumFor(listing: String, name: String): String? = listing.lineSequence().firstNotNullOfOrNull { line ->
-        val parts = line.trim().split(Regex("\\s+"))
-        val hash = parts.getOrNull(0) ?: return@firstNotNullOfOrNull null
-        val file = parts.getOrNull(1)?.removePrefix("*") ?: return@firstNotNullOfOrNull null
-        hash.lowercase().takeIf { file == name && it.length == 64 && it.all { c -> c in '0'..'9' || c in 'a'..'f' } }
+    fun checksumFor(listing: String, name: String): String? {
+        val rows = listing.lineSequence().mapNotNull { line ->
+            val parts = line.trim().split(Regex("\\s+"), limit = 2)
+            val file = parts.getOrNull(1)?.removePrefix("*") ?: return@mapNotNull null
+            parts[0].takeIf { file == name }
+        }.take(2).toList()
+        return rows.singleOrNull()?.lowercase()?.takeIf {
+            it.length == 64 && it.all { c -> c in '0'..'9' || c in 'a'..'f' }
+        }
     }
 }

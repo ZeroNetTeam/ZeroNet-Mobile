@@ -458,7 +458,7 @@
     <string name="update_progress">%2$s-dən %1$s</string>
     <string name="update_ready_hint">Android quraşdırmanı təsdiqləməyinizi istəyəcək.</string>
     <string name="update_allow_hint">Android bir dəfə soruşur: ZeroNet-ə tətbiq quraşdırmağa icazə verin, sonra qayıdıb Quraşdır düyməsinə toxunun.</string>
-    <string name="update_reinstall_body">O, bu telefondakı ZeroNet-dən fərqli bir açarla imzalanıb, ona görə Android onun üzərinə quraşdırmayacaq. Onu almaq üçün ZeroNet-i silin və yeni versiyanı buraxılış səhifəsindən quraşdırın. Serverləriniz və ayarlarınız silinəcək.</string>
+    <string name="update_reinstall_body">APK fərqli imza açarı ilə imzalanıb və silindi. Bu quraşdırmanı saxlayın və əl ilə quraşdırmazdan əvvəl rəsmi buraxılışı yoxlayın.</string>
     <string name="update_now">İndi yenilə</string>
     <string name="update_later">Sonra</string>
     <string name="update_cancel">Ləğv et</string>

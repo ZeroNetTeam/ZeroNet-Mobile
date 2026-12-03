@@ -481,7 +481,7 @@
     <string name="update_progress">%1$s من %2$s</string>
     <string name="update_ready_hint">سيطلب منك أندرويد تأكيد التثبيت.</string>
     <string name="update_allow_hint">يطلب أندرويد مرة واحدة: اسمح لـ ZeroNet بتثبيت التطبيقات، ثم عُد واضغط «تثبيت».</string>
-    <string name="update_reinstall_body">هذا الإصدار موقّع بمفتاح مختلف عن ZeroNet الموجود على هذا الهاتف، لذا لن يثبّته أندرويد فوقه. للحصول عليه، احذف ZeroNet وثبّت النسخة الجديدة من صفحة الإصدار. ستُحذف خوادمك وإعداداتك.</string>
+    <string name="update_reinstall_body">ملف التثبيت موقّع بمفتاح مختلف وقد حُذف. احتفظ بالتطبيق المثبّت وتحقّق من الإصدار الرسمي قبل التثبيت يدويًا.</string>
     <string name="update_now">تحديث الآن</string>
     <string name="update_later">لاحقًا</string>
     <string name="update_cancel">إلغاء</string>

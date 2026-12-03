@@ -451,7 +451,7 @@
     <string name="update_progress">%1$s / %2$s</string>
     <string name="update_ready_hint">Android 将请你确认安装。</string>
     <string name="update_allow_hint">Android 会请求一次：允许 ZeroNet 安装应用，然后返回并点击“安装”。</string>
-    <string name="update_reinstall_body">它使用了与本机 ZeroNet 不同的签名密钥，因此 Android 不会覆盖安装。要获取它，请卸载 ZeroNet 并从发布页面安装新版本。你的服务器和设置将被删除。</string>
+    <string name="update_reinstall_body">此 APK 的签名密钥不同，文件已删除。请保留当前安装，并在手动安装前核实官方发布版本。</string>
     <string name="update_now">立即更新</string>
     <string name="update_later">稍后</string>
     <string name="update_cancel">取消</string>

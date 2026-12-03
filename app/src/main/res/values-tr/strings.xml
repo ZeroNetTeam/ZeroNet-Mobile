@@ -457,7 +457,7 @@
     <string name="update_progress">%2$s / %1$s</string>
     <string name="update_ready_hint">Android kurulumu onaylamanızı isteyecek.</string>
     <string name="update_allow_hint">Android bir kez sorar: ZeroNet\'in uygulama kurmasına izin verin, sonra geri dönüp Kur\'a dokunun.</string>
-    <string name="update_reinstall_body">Bu telefondaki ZeroNet\'ten farklı bir anahtarla imzalanmış, bu yüzden Android onu üzerine kurmaz. Almak için ZeroNet\'i kaldırın ve yeni sürümü yayın sayfasından kurun. Sunucularınız ve ayarlarınız silinecek.</string>
+    <string name="update_reinstall_body">APK farklı bir imza anahtarıyla imzalanmış ve silindi. Bu kurulumu koruyun ve elle kurmadan önce resmî sürümü doğrulayın.</string>
     <string name="update_now">Şimdi güncelle</string>
     <string name="update_later">Sonra</string>
     <string name="update_cancel">İptal</string>

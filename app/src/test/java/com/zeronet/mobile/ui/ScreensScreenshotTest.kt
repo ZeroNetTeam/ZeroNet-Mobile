@@ -168,16 +168,16 @@ class ScreensScreenshotTest {
 
     private val release = com.zeronet.mobile.update.ReleaseInfo(
         version = "0.2.0",
-        page = "https://github.com/zeghostwriter/ZeroNet/releases/tag/v0.2.0",
+        page = "https://github.com/ZeroNetTeam/ZeroNet-Mobile/releases/tag/v0.2.0",
         notes = listOf(
             "Server tests: survive Iran's forged DNS and Cloudflare Workers",
             "README: fix right-to-left layout of the Persian section",
             "In-app updates for the desktop and Android apps",
         ),
         apkName = "ZeroNet-Android-arm64-v8a.apk",
-        apkUrl = "https://example.invalid/ZeroNet-Android-arm64-v8a.apk",
+        apkUrl = "https://github.com/ZeroNetTeam/ZeroNet-Mobile/releases/download/v0.2.0/ZeroNet-Android-arm64-v8a.apk",
         apkSize = 8_484_895,
-        sha256 = null,
+        sha256 = "a".repeat(64),
     )
 
     private val updateActions = com.zeronet.mobile.ui.update.UpdateActions({}, {}, {}, {}, {}, { true })

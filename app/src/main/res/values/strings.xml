@@ -537,7 +537,7 @@
     <string name="update_progress">%1$s of %2$s</string>
     <string name="update_ready_hint">Android will ask you to confirm the install.</string>
     <string name="update_allow_hint">Android asks once: allow ZeroNet to install apps, then come back and tap Install.</string>
-    <string name="update_reinstall_body">It\'s signed with a different key than the ZeroNet on this phone, so Android won\'t install it on top. To get it, uninstall ZeroNet and install the new version from the release page. Your servers and settings will be removed.</string>
+    <string name="update_reinstall_body">The APK has a different signing key and was discarded. Keep this installation and verify the official release before installing manually.</string>
     <string name="update_now">Update now</string>
     <string name="update_later">Later</string>
     <string name="update_cancel">Cancel</string>

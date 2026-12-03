@@ -469,7 +469,7 @@
     <string name="update_progress">%1$s из %2$s</string>
     <string name="update_ready_hint">Android попросит вас подтвердить установку.</string>
     <string name="update_allow_hint">Android спросит один раз: разрешите ZeroNet устанавливать приложения, затем вернитесь и нажмите «Установить».</string>
-    <string name="update_reinstall_body">Оно подписано другим ключом, чем ZeroNet на этом телефоне, поэтому Android не установит его поверх. Чтобы получить его, удалите ZeroNet и установите новую версию со страницы релиза. Ваши серверы и настройки будут удалены.</string>
+    <string name="update_reinstall_body">У APK другой ключ подписи, поэтому файл удалён. Сохраните установленную версию и проверьте официальный релиз перед ручной установкой.</string>
     <string name="update_now">Обновить сейчас</string>
     <string name="update_later">Позже</string>
     <string name="update_cancel">Отмена</string>

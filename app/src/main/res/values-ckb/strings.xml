@@ -459,7 +459,7 @@
     <string name="update_progress">%1$s لە %2$s</string>
     <string name="update_ready_hint">ئەندرۆید داوای دووپاتکردنەوەی دامەزراندنت لێدەکات.</string>
     <string name="update_allow_hint">ئەندرۆید یەک جار دەپرسێت: ڕێگە بدە بە ZeroNet ئەپ دابمەزرێنێت، پاشان بگەڕێوە و لە «دامەزراندن» بدە.</string>
-    <string name="update_reinstall_body">بە کلیلێکی جیاواز لەو ZeroNetـەی سەر ئەم مۆبایلە واژۆکراوە، بۆیە ئەندرۆید بەسەریدا داینامەزرێنێت. بۆ وەرگرتنی، ZeroNet بسڕەوە و وەشانە نوێیەکە لە پەڕەی بڵاوکردنەوە دابمەزرێنە. سێرڤەر و ڕێکخستنەکانت دەسڕدرێنەوە.</string>
+    <string name="update_reinstall_body">فایلی دامەزراندن بە کلیلێکی جیاواز واژۆکراوە و سڕایەوە. وەشانی دامەزراو بهێڵەوە و پێش دامەزراندنی دەستی، وەشانی فەرمی بپشکنە.</string>
     <string name="update_now">ئێستا نوێی بکەوە</string>
     <string name="update_later">دواتر</string>
     <string name="update_cancel">هەڵوەشاندنەوە</string>
