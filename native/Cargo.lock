@@ -565,9 +565,9 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crypto-bigint"
-version = "0.7.5"
+version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a52aa3fcda4e6302a9f48734f234d35d4721b96f8fe07d073f07ce9df4f0271"
+checksum = "d811ea23fdfbcce2e2d5132344d471abdb8f901ac496a0893a3df92e70525e52"
 dependencies = [
  "cpubits",
  "ctutils",
@@ -632,9 +632,9 @@ dependencies = [
 
 [[package]]
 name = "ctutils"
-version = "0.4.2"
+version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d5515a3834141de9eafb9717ad39eea8247b5674e6066c404e8c4b365d2a29e"
+checksum = "261af4dc7a06ea8a527a8717d8cbba3417530d6ea14e1edb3de6b67806be474f"
 dependencies = [
  "cmov",
  "subtle",
@@ -658,9 +658,9 @@ dependencies = [
 
 [[package]]
 name = "curve25519-dalek"
-version = "5.0.0"
+version = "5.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5eed333089e2e1c1ac8c6c0398e5e2497b4c9926ca6d0365ed1e099afa5bc23"
+checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -881,7 +881,7 @@ version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
 dependencies = [
- "curve25519-dalek 5.0.0",
+ "curve25519-dalek 5.1.0",
  "ed25519 3.0.0",
  "rand_core 0.10.1",
  "serde",
@@ -943,9 +943,9 @@ dependencies = [
 
 [[package]]
 name = "etherparse"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8d8a704b617484e9d867a0423cd45f7577f008c4068e2e33378f8d3860a6d73"
+checksum = "6675b9dd3d8cdc640df22790dd5a5154851cbab08bafac465a676cc71c164f77"
 dependencies = [
  "arrayvec",
 ]
@@ -1003,9 +1003,9 @@ checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
 ]
@@ -1120,7 +1120,6 @@ version = "1.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "337d46834ee672ab3e48caca2cb0c78cc174fb12b3a68d0d88f99a0519a5e36e"
 dependencies = [
- "generic-array 0.14.7",
  "rustversion",
  "typenum",
 ]
@@ -1253,9 +1252,9 @@ checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
 name = "heapless"
-version = "0.8.0"
+version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0bfb9eb618601c89945a70e254898da93b13be0388091d42117462b265bb3fad"
+checksum = "411fdef4df93751117bd9ef8caa0e7f99c65dafec5bd84313eb8e2fdd75e32f2"
 dependencies = [
  "hash32",
  "stable_deref_trait",
@@ -1769,7 +1768,7 @@ dependencies = [
 [[package]]
 name = "netstack-smoltcp"
 version = "0.2.4"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "etherparse",
  "futures",
@@ -1980,9 +1979,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkcs1"
@@ -2159,7 +2158,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash",
  "rustls",
- "socket2 0.6.5",
+ "socket2 0.5.10",
  "thiserror 2.0.20",
  "tokio",
  "tracing",
@@ -2168,9 +2167,9 @@ dependencies = [
 
 [[package]]
 name = "quinn-proto"
-version = "0.11.18"
+version = "0.11.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9746dbde176634f4f2f1faf2404e30a31b2bc1e9cafb5329c95d8177a18c9fc"
+checksum = "0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe"
 dependencies = [
  "bytes",
  "getrandom 0.4.3",
@@ -2190,14 +2189,14 @@ dependencies = [
 
 [[package]]
 name = "quinn-udp"
-version = "0.5.15"
+version = "0.5.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35a133f956daabe89a61a685c2649f13d82d5aa4bd5d12d1277e1072a21c0694"
+checksum = "af66907df18639dcf4db56ca65490cabc4b27a97dbadd96f2926cca73298f016"
 dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.6.5",
+ "socket2 0.5.10",
  "tracing",
  "windows-sys 0.61.2",
 ]
@@ -2366,9 +2365,9 @@ dependencies = [
 
 [[package]]
 name = "russh"
-version = "0.64.1"
+version = "0.65.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba61e87b9ec9a39a59a6bbed4c0b8ff7fb07073405b24a767a1f2c8560ac8f58"
+checksum = "94be3d86c71b9ed220a675c405e35c7a02565a009bf8da2e9cc13a700320a5c5"
 dependencies = [
  "aes 0.9.3",
  "bitflags 2.13.2",
@@ -2379,7 +2378,7 @@ dependencies = [
  "cipher 0.5.2",
  "crypto-bigint",
  "ctr 0.10.1",
- "curve25519-dalek 5.0.0",
+ "curve25519-dalek 5.1.0",
  "data-encoding",
  "delegate",
  "der 0.8.2",
@@ -2476,7 +2475,7 @@ dependencies = [
 [[package]]
 name = "rustls"
 version = "0.23.40"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "aws-lc-rs",
  "log",
@@ -2514,9 +2513,9 @@ dependencies = [
 
 [[package]]
 name = "rustls-webpki"
-version = "0.103.15"
+version = "0.103.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f3c3cf1d8b1e7d4927e2d154c3fcb02979afb9939629c62cd9048d4f07b60ac2"
+checksum = "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281"
 dependencies = [
  "aws-lc-rs",
  "ring",
@@ -2847,9 +2846,9 @@ checksum = "ba467056f1b547ed52077911161fc86985becbc60e8e1857c8a144dab0def891"
 
 [[package]]
 name = "smoltcp"
-version = "0.12.0"
+version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dad095989c1533c1c266d9b1e8d70a1329dd3723c3edac6d03bbd67e7bf6f4bb"
+checksum = "5f73d40463bba65efc9adc6370b56df76d563cc46e2482bba58351b4afb7535e"
 dependencies = [
  "bitflags 1.3.2",
  "byteorder",
@@ -3097,9 +3096,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
-version = "1.53.1"
+version = "1.54.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "202caea871b69668250d242070849eb495be178ed697a3e98aebce5bc81a0bed"
+checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
 dependencies = [
  "bytes",
  "libc",
@@ -3253,9 +3252,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 dependencies = [
  "form_urlencoded",
  "idna",
@@ -3377,9 +3376,9 @@ dependencies = [
 
 [[package]]
 name = "webpki-roots"
-version = "1.0.9"
+version = "1.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7dcd9d09a39985f5344844e66b0c530a33843579125f23e21e9f0f220850f22a"
+checksum = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"
 dependencies = [
  "rustls-pki-types",
 ]
@@ -3707,7 +3706,7 @@ dependencies = [
 [[package]]
 name = "zero-config"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "base64",
  "percent-encoding",
@@ -3725,7 +3724,7 @@ dependencies = [
 [[package]]
 name = "zero-core"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "bytes",
  "libc",
@@ -3738,7 +3737,7 @@ dependencies = [
 [[package]]
 name = "zero-discovery"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "aes-gcm 0.10.3",
  "base64",
@@ -3774,7 +3773,7 @@ dependencies = [
 [[package]]
 name = "zero-dns"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "bytes",
  "h2",
@@ -3801,7 +3800,7 @@ dependencies = [
 [[package]]
 name = "zero-evasion"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "bytes",
  "libc",
@@ -3813,7 +3812,7 @@ dependencies = [
 [[package]]
 name = "zero-masterdns"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "bytes",
  "flate2",
@@ -3830,7 +3829,7 @@ dependencies = [
 [[package]]
 name = "zero-net"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "flate2",
  "futures",
@@ -3851,7 +3850,7 @@ dependencies = [
 [[package]]
 name = "zero-observatory"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "sha2 0.10.9",
  "zero-core",
@@ -3860,7 +3859,7 @@ dependencies = [
 [[package]]
 name = "zero-protocol"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -3892,7 +3891,7 @@ dependencies = [
 [[package]]
 name = "zero-provision"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "base64",
  "hex",
@@ -3916,7 +3915,7 @@ dependencies = [
 [[package]]
 name = "zero-psiphon"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "base64",
  "bytes",
@@ -3950,7 +3949,7 @@ dependencies = [
 [[package]]
 name = "zero-router"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "aho-corasick",
  "ipnet",
@@ -3966,7 +3965,7 @@ dependencies = [
 [[package]]
 name = "zero-runtime"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -4006,7 +4005,7 @@ dependencies = [
 [[package]]
 name = "zero-scanner"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "anyhow",
  "base64",
@@ -4035,7 +4034,7 @@ dependencies = [
 [[package]]
 name = "zero-security"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "aes-gcm 0.10.3",
  "base64",
@@ -4068,7 +4067,7 @@ dependencies = [
 [[package]]
 name = "zero-transport"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "base64",
  "blake2 0.10.6",
@@ -4099,7 +4098,7 @@ dependencies = [
 [[package]]
 name = "zero-tun"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#cc9f3763a20e4b166ccf350ccc25d30680e4bc8b"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?branch=main#d025b01bb330e7bf82d8946fd8258aab0c18c694"
 dependencies = [
  "futures",
  "libc",
@@ -4238,27 +4237,27 @@ dependencies = [
 
 [[package]]
 name = "zstd"
-version = "0.13.3"
+version = "0.13.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e91ee311a569c327171651566e07972200e76fcfe2242a4fa446149a3881c08a"
+checksum = "b04655dc7bf4abd8ebe23dac6bef20fceea52a29ad19e37a4101b3951d7e8b45"
 dependencies = [
  "zstd-safe",
 ]
 
 [[package]]
 name = "zstd-safe"
-version = "7.3.0"
+version = "7.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64d80649ab6db9d9f6f9c80a40becd948eda4714a0a5ac8c4d157a32231c7882"
+checksum = "df2575690b2a3eccad509fe7898cdde32a5afca06a06449ff4dcfb318c7b7281"
 dependencies = [
  "zstd-sys",
 ]
 
 [[package]]
 name = "zstd-sys"
-version = "2.1.0+zstd.1.5.7"
+version = "2.2.0+zstd.1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0ef0a8027ec3ee71300ab3bcbcd0393f434aa72b91ca6d635a39941deae8eea0"
+checksum = "c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160"
 dependencies = [
  "cc",
  "pkg-config",
