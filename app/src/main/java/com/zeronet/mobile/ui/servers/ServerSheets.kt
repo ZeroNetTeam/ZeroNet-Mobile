@@ -1,9 +1,5 @@
 package com.zeronet.mobile.ui.servers
 
-import android.net.Uri
-import android.util.Base64
-import org.json.JSONArray
-import org.json.JSONObject
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -328,54 +324,6 @@ enum class ImportMode { Links, Subscription, Psiphon, Chain }
 private const val LARGE_IMPORT_CHARS = 20_000
 private const val SERVERLESS_LINK = "direct://?hide=auto#Serverless"
 
-private enum class PsiphonScheme(val wire: String) {
-    Psiphon("psiphon"),
-    Aether("aether"),
-}
-
-private fun psiphonProfileLink(
-    scheme: PsiphonScheme,
-    name: String,
-    serverEntries: String,
-    serverListUrl: String,
-    signaturePublicKey: String,
-    upstreamProxyUrl: String,
-    egressRegion: String,
-): String {
-    val settings = JSONObject()
-    if (serverEntries.isNotBlank()) settings.put("serverEntries", serverEntries.trim())
-    if (serverListUrl.isNotBlank()) {
-        settings.put("remoteServerListUrls", JSONArray().put(serverListUrl.trim()))
-    }
-    if (signaturePublicKey.isNotBlank()) {
-        settings.put("serverEntrySignaturePublicKey", signaturePublicKey.trim())
-    }
-    if (upstreamProxyUrl.isNotBlank()) {
-        settings.put("upstreamProxyUrl", upstreamProxyUrl.trim())
-    }
-    if (egressRegion.isNotBlank()) settings.put("egressRegion", egressRegion.trim())
-
-    val payload = Base64.encodeToString(
-        settings.toString().toByteArray(Charsets.UTF_8),
-        Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP,
-    )
-    val remark = Uri.encode(name.trim().ifBlank { scheme.wire.uppercase() })
-    return "${scheme.wire}://profile/$payload#$remark"
-}
-
-private fun chainProfileLink(name: String, primaryLink: String, carrierLink: String): String {
-    val payload = JSONObject()
-        .put("primaryLink", primaryLink.trim())
-        .put("carrierLink", carrierLink.trim())
-        .toString()
-    val encoded = Base64.encodeToString(
-        payload.toByteArray(Charsets.UTF_8),
-        Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP,
-    )
-    val remark = Uri.encode(name.trim().ifBlank { "Chained profile" })
-    return "chain://profile/$encoded#$remark"
-}
-
 @Composable
 private fun ChainProfilePicker(
     label: String,
@@ -467,14 +415,22 @@ fun ImportSheet(
         var scanning by rememberSaveable { mutableStateOf(false) }
         var psiphonScheme by rememberSaveable { mutableStateOf(PsiphonScheme.Psiphon) }
         var profileName by rememberSaveable { mutableStateOf("") }
-        var serverEntries by rememberSaveable { mutableStateOf("") }
+        // Keep potentially large signed entries and proxy credentials out of the saved-state Bundle.
+        var serverEntries by remember { mutableStateOf("") }
         var serverListUrl by rememberSaveable { mutableStateOf("") }
         var signaturePublicKey by rememberSaveable { mutableStateOf("") }
-        var upstreamProxyUrl by rememberSaveable { mutableStateOf("") }
+        var upstreamProxyUrl by remember { mutableStateOf("") }
         var egressRegion by rememberSaveable { mutableStateOf("") }
         var chainName by rememberSaveable { mutableStateOf("") }
         var chainPrimaryKey by rememberSaveable { mutableStateOf<String?>(null) }
         var chainCarrierKey by rememberSaveable { mutableStateOf<String?>(null) }
+        val profileTooLarge = stringResource(R.string.import_composed_profile_too_large)
+        suspend fun importProfile(link: String): ImportResult =
+            if (link.length > MAX_COMPOSED_PROFILE_CHARS) {
+                ImportResult(0, 0, 0, profileTooLarge)
+            } else {
+                onImport(link)
+            }
         val chainPrimaryProfiles = remember(profiles) {
             profiles.filter {
                 !it.protocol.equals("psiphon", ignoreCase = true) &&
@@ -625,7 +581,7 @@ fun ImportSheet(
                                     val name = chainName.trim().ifBlank {
                                         "${primary.name} via ${carrier.name}"
                                     }
-                                    result = onImport(chainProfileLink(name, primary.link, carrier.link))
+                                    result = importProfile(chainProfileLink(name, primary.link, carrier.link))
                                     busy = false
                                 }
                             }
@@ -737,7 +693,7 @@ fun ImportSheet(
                                     upstreamProxyUrl,
                                     egressRegion,
                                 )
-                                result = onImport(link)
+                                result = importProfile(link)
                                 busy = false
                             }
                         },

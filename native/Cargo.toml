@@ -12,13 +12,13 @@ repository = "https://github.com/ZeroNetTeam/ZeroNet-Mobile"
 # The engine. Pinned by Cargo.lock; `cargo update -p zero-core` moves it, and
 # Zray-Core/tools/link-local.sh builds against a local checkout instead.
 [workspace.dependencies]
-zero-config = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", branch = "main" }
-zero-core = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", branch = "main" }
-zero-discovery = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", branch = "main" }
-zero-provision = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", branch = "main" }
-zero-router = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", branch = "main" }
-zero-runtime = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", branch = "main" }
-zero-tun = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", branch = "main" }
+zero-config = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
+zero-core = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
+zero-discovery = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
+zero-provision = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
+zero-router = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
+zero-runtime = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
+zero-tun = { git = "https://github.com/ZeroNetTeam/Zray-Core", version = "0.1.0", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
 
 futures = "0.3"
 libc = "0.2"
@@ -70,8 +70,9 @@ opt-level = "s"
 opt-level = "s"
 
 # Cargo ignores a dependency's own [patch], so it is repeated here. The core
-# needs the vendored rustls (ClientHello shaping) and the netstack fix, both of
+# needs the vendored rustls, X25519 compatibility and netstack fix; all of
 # which live in the Zray-Core repository under vendor/.
 [patch.crates-io]
-rustls = { git = "https://github.com/ZeroNetTeam/Zray-Core", branch = "main" }
-netstack-smoltcp = { git = "https://github.com/ZeroNetTeam/Zray-Core", branch = "main" }
+rustls = { git = "https://github.com/ZeroNetTeam/Zray-Core", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
+x25519-dalek = { git = "https://github.com/ZeroNetTeam/Zray-Core", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }
+netstack-smoltcp = { git = "https://github.com/ZeroNetTeam/Zray-Core", rev = "b27aa309188adaed130ea03143b31d6dd15a8d7a" }

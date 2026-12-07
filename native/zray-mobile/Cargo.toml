@@ -11,6 +11,10 @@ license.workspace = true
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [features]
+# The Android app exposes Psiphon/Aether profiles. Keep the same default
+# for the C ABI so both mobile frontends can use the same saved profiles.
+default = ["psiphon"]
+psiphon = ["zero-runtime/psiphon"]
 # The Android JNI surface (`src/android.rs`): `ZrayNative` natives, the
 # discovery/scan jobs, logcat and file logging. Off by default so the plain C
 # ABI builds and tests without a JVM anywhere in sight.

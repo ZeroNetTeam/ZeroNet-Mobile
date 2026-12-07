@@ -202,6 +202,7 @@
     <string name="psiphon_upstream_proxy">Upstream SOCKS5/HTTP proxy URL (optional)</string>
     <string name="psiphon_egress_region">Egress region, e.g. US (optional)</string>
     <string name="psiphon_create_profile">Create and add profile</string>
+    <string name="import_composed_profile_too_large">This profile is too large to import. Use a signed server-list URL instead of pasting a large list of entries.</string>
 
     <string name="import_chain">Chain profiles</string>
     <string name="chain_profile_hint">Choose an exit profile and a carrier. The exit reaches its server through the carrier; Psiphon works as a carrier.</string>
@@ -536,7 +537,7 @@
     <string name="update_progress">%1$s of %2$s</string>
     <string name="update_ready_hint">Android will ask you to confirm the install.</string>
     <string name="update_allow_hint">Android asks once: allow ZeroNet to install apps, then come back and tap Install.</string>
-    <string name="update_reinstall_body">It\'s signed with a different key than the ZeroNet on this phone, so Android won\'t install it on top. To get it, uninstall ZeroNet and install the new version from the release page. Your servers and settings will be removed.</string>
+    <string name="update_reinstall_body">The APK has a different signing key and was discarded. Keep this installation and verify the official release before installing manually.</string>
     <string name="update_now">Update now</string>
     <string name="update_later">Later</string>
     <string name="update_cancel">Cancel</string>

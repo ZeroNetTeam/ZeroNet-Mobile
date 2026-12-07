@@ -1,8 +1,8 @@
 # ZrayNative — the Kotlin ↔ Rust contract
 
 This is the only boundary between the app and Zray-Core. The Rust side lives
-in `Zray-Core/crates/zray-mobile/src/android.rs` (feature `jni`), with the
-discovery engine in `Zray-Core/crates/zero-discovery`. The Kotlin side is
+in `native/zray-mobile/src/android.rs` (feature `jni`), with the
+discovery engine in Zray-Core's `zero-discovery`. The Kotlin side is
 `app/src/main/java/com/zeronet/mobile/core/ZrayNative.kt`.
 
 ## Rules
@@ -68,6 +68,15 @@ object ZrayNative {
 The Rust protector attaches the current thread to the cached `JavaVM`, calls
 the static `protect(I)Z`, and treats `false` or an exception as failure. If no
 `VpnService` is live, Kotlin returns `true`.
+
+## Psiphon profiles
+
+The app composes `psiphon://profile/<base64url-json>#<remark>` and its
+`aether://` alias. `parseLinks` normalizes the protocol name to `psiphon`;
+`buildConfig` keeps the signed-list, server entries and optional upstream
+proxy settings on the outbound. The mobile Rust crate enables Psiphon by
+default. The engine uses the same VPN socket protection callback for its
+outbound connections. Psiphon outbounds carry TCP, not arbitrary UDP.
 
 ## LinkInfo
 
