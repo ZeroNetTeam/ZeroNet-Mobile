@@ -36,7 +36,7 @@ import com.zeronet.mobile.ui.theme.ZeroTheme
 
 /** First run: one screen saying which permissions the app needs, then Android's own prompts. */
 @Composable
-fun OnboardingRoute(onFinished: () -> Unit) {
+fun OnboardingRoute(onFinished: (connect: Boolean) -> Unit) {
     val controller = LocalController.current
     // Not saveable: a pending permission callback does not survive recreation either.
     var requesting by remember { mutableStateOf(false) }
@@ -44,14 +44,24 @@ fun OnboardingRoute(onFinished: () -> Unit) {
         requesting = requesting,
         onAllow = {
             requesting = true
-            controller.platform.requestVpnPermission {
+            controller.platform.requestVpnPermission { granted ->
+                if (!granted) {
+                    // Refusing the system dialog is an answer too: nothing is
+                    // connected, and asking again is the app's next job, not
+                    // this callback's.
+                    requesting = false
+                    onFinished(false)
+                    return@requestVpnPermission
+                }
                 controller.platform.requestNotificationPermission {
                     requesting = false
-                    onFinished()
+                    // Allowing is the whole gesture: the caller starts looking
+                    // for a server rather than asking for a second tap.
+                    onFinished(true)
                 }
             }
         },
-        onLater = onFinished,
+        onLater = { onFinished(false) },
     )
 }
 

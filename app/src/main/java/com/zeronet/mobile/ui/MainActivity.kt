@@ -84,9 +84,12 @@ class MainActivity : ComponentActivity(), PlatformActions {
             ZeroNetApp(
                 controller = controller,
                 showOnboarding = showOnboarding,
-                onOnboardingFinished = {
+                onOnboardingFinished = { connect ->
                     uiPrefs().edit().putBoolean(PREF_ONBOARDED, true).apply()
                     showOnboarding = false
+                    // Granting the permission is the tap. Connecting here saves
+                    // the person a second one on the very first run.
+                    if (connect) controller.connect()
                 },
                 onThemeResolved = ::applySystemBars,
             )

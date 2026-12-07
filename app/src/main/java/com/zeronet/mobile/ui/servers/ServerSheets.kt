@@ -1,5 +1,9 @@
 package com.zeronet.mobile.ui.servers
 
+import android.net.Uri
+import android.util.Base64
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -22,6 +26,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -311,7 +317,7 @@ private fun DetailRow(label: String, value: String, valueColor: androidx.compose
     }
 }
 
-enum class ImportMode { Links, Subscription }
+enum class ImportMode { Links, Subscription, Psiphon, Chain }
 
 /**
  * Add your own servers: paste links (or anything that contains them), or a
@@ -322,10 +328,124 @@ enum class ImportMode { Links, Subscription }
 private const val LARGE_IMPORT_CHARS = 20_000
 private const val SERVERLESS_LINK = "direct://?hide=auto#Serverless"
 
+private enum class PsiphonScheme(val wire: String) {
+    Psiphon("psiphon"),
+    Aether("aether"),
+}
+
+private fun psiphonProfileLink(
+    scheme: PsiphonScheme,
+    name: String,
+    serverEntries: String,
+    serverListUrl: String,
+    signaturePublicKey: String,
+    upstreamProxyUrl: String,
+    egressRegion: String,
+): String {
+    val settings = JSONObject()
+    if (serverEntries.isNotBlank()) settings.put("serverEntries", serverEntries.trim())
+    if (serverListUrl.isNotBlank()) {
+        settings.put("remoteServerListUrls", JSONArray().put(serverListUrl.trim()))
+    }
+    if (signaturePublicKey.isNotBlank()) {
+        settings.put("serverEntrySignaturePublicKey", signaturePublicKey.trim())
+    }
+    if (upstreamProxyUrl.isNotBlank()) {
+        settings.put("upstreamProxyUrl", upstreamProxyUrl.trim())
+    }
+    if (egressRegion.isNotBlank()) settings.put("egressRegion", egressRegion.trim())
+
+    val payload = Base64.encodeToString(
+        settings.toString().toByteArray(Charsets.UTF_8),
+        Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP,
+    )
+    val remark = Uri.encode(name.trim().ifBlank { scheme.wire.uppercase() })
+    return "${scheme.wire}://profile/$payload#$remark"
+}
+
+private fun chainProfileLink(name: String, primaryLink: String, carrierLink: String): String {
+    val payload = JSONObject()
+        .put("primaryLink", primaryLink.trim())
+        .put("carrierLink", carrierLink.trim())
+        .toString()
+    val encoded = Base64.encodeToString(
+        payload.toByteArray(Charsets.UTF_8),
+        Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP,
+    )
+    val remark = Uri.encode(name.trim().ifBlank { "Chained profile" })
+    return "chain://profile/$encoded#$remark"
+}
+
+@Composable
+private fun ChainProfilePicker(
+    label: String,
+    profiles: List<Server>,
+    selectedKey: String?,
+    excludedKey: String?,
+    onSelect: (String) -> Unit,
+    onClearSelection: () -> Unit,
+) {
+    var query by rememberSaveable(label) { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
+    val selected = profiles.firstOrNull { it.key == selectedKey }
+    val matches = remember(profiles, query, excludedKey) {
+        profiles.asSequence()
+            .filter { it.key != excludedKey }
+            .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) || it.protocol.contains(query, ignoreCase = true) }
+            .take(40)
+            .toList()
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ZeroTextField(
+            value = query.ifBlank { selected?.name.orEmpty() },
+            onValueChange = {
+                query = it
+                onClearSelection()
+                expanded = true
+            },
+            modifier = Modifier.weight(1f),
+            placeholder = label,
+        )
+        androidx.compose.foundation.layout.Box {
+            TonalButton(
+                stringResource(R.string.chain_choose_profile),
+                { expanded = true },
+                enabled = profiles.isNotEmpty(),
+            )
+            DropdownMenu(
+                expanded = expanded && matches.isNotEmpty(),
+                onDismissRequest = { expanded = false },
+            ) {
+                matches.forEach { profile ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                profile.name,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        onClick = {
+                            onSelect(profile.key)
+                            query = ""
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+
 @Composable
 fun ImportSheet(
     visible: Boolean,
     initialText: String?,
+    profiles: List<Server>,
     onImport: suspend (String) -> ImportResult,
     onAddSubscription: (name: String, url: String) -> Unit,
     readClipboard: () -> String,
@@ -345,6 +465,27 @@ fun ImportSheet(
         var result by remember { mutableStateOf<ImportResult?>(null) }
         var urlError by remember { mutableStateOf(false) }
         var scanning by rememberSaveable { mutableStateOf(false) }
+        var psiphonScheme by rememberSaveable { mutableStateOf(PsiphonScheme.Psiphon) }
+        var profileName by rememberSaveable { mutableStateOf("") }
+        var serverEntries by rememberSaveable { mutableStateOf("") }
+        var serverListUrl by rememberSaveable { mutableStateOf("") }
+        var signaturePublicKey by rememberSaveable { mutableStateOf("") }
+        var upstreamProxyUrl by rememberSaveable { mutableStateOf("") }
+        var egressRegion by rememberSaveable { mutableStateOf("") }
+        var chainName by rememberSaveable { mutableStateOf("") }
+        var chainPrimaryKey by rememberSaveable { mutableStateOf<String?>(null) }
+        var chainCarrierKey by rememberSaveable { mutableStateOf<String?>(null) }
+        val chainPrimaryProfiles = remember(profiles) {
+            profiles.filter {
+                !it.protocol.equals("psiphon", ignoreCase = true) &&
+                    !it.link.trim().substringBefore("://").equals("chain", ignoreCase = true)
+            }
+        }
+        val chainCarrierProfiles = remember(profiles) {
+            profiles.filter {
+                !it.link.trim().substringBefore("://").equals("chain", ignoreCase = true)
+            }
+        }
         // A config file (`.json`, or any text file with links in it): read and
         // imported at once. The picker accepts every type because configs are
         // saved as application/json, text/plain or untyped, by app and by phone.
@@ -416,7 +557,14 @@ fun ImportSheet(
                     options = ImportMode.entries,
                     selected = mode,
                     onSelect = { mode = it; result = null },
-                    label = { stringResource(if (it == ImportMode.Links) R.string.import_links else R.string.import_subscription) },
+                    label = {
+                        when (it) {
+                            ImportMode.Links -> stringResource(R.string.import_links)
+                            ImportMode.Subscription -> stringResource(R.string.import_subscription)
+                            ImportMode.Psiphon -> stringResource(R.string.import_psiphon)
+                            ImportMode.Chain -> stringResource(R.string.import_chain)
+                        }
+                    },
                 )
                 Spacer(Modifier.height(12.dp))
                 TonalButton(
@@ -435,7 +583,188 @@ fun ImportSheet(
                 Spacer(Modifier.height(8.dp))
                 TonalButton(stringResource(R.string.warp_open), onWarp, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(12.dp))
-                if (mode == ImportMode.Links) {
+                if (mode == ImportMode.Chain) {
+                    val primary = chainPrimaryProfiles.firstOrNull { it.key == chainPrimaryKey }
+                    val carrier = chainCarrierProfiles.firstOrNull { it.key == chainCarrierKey }
+                    Text(
+                        stringResource(R.string.chain_profile_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.muted,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    ZeroTextField(
+                        value = chainName,
+                        onValueChange = { chainName = it; result = null },
+                        placeholder = stringResource(R.string.chain_profile_name),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    ChainProfilePicker(
+                        label = stringResource(R.string.chain_exit),
+                        profiles = chainPrimaryProfiles,
+                        selectedKey = chainPrimaryKey,
+                        excludedKey = chainCarrierKey,
+                        onSelect = { chainPrimaryKey = it; result = null },
+                        onClearSelection = { chainPrimaryKey = null; result = null },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    ChainProfilePicker(
+                        label = stringResource(R.string.chain_carrier),
+                        profiles = chainCarrierProfiles,
+                        selectedKey = chainCarrierKey,
+                        excludedKey = chainPrimaryKey,
+                        onSelect = { chainCarrierKey = it; result = null },
+                        onClearSelection = { chainCarrierKey = null; result = null },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    PrimaryButton(
+                        stringResource(R.string.chain_create_profile),
+                        {
+                            if (primary != null && carrier != null) {
+                                busy = true
+                                scope.launch {
+                                    val name = chainName.trim().ifBlank {
+                                        "${primary.name} via ${carrier.name}"
+                                    }
+                                    result = onImport(chainProfileLink(name, primary.link, carrier.link))
+                                    busy = false
+                                }
+                            }
+                        },
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy && primary != null && carrier != null &&
+                            primary.key != carrier.key && primary.link != carrier.link,
+                        loading = busy,
+                    )
+                    result?.let { r ->
+                        Spacer(Modifier.height(12.dp))
+                        val ok = r.error == null && r.added > 0
+                        val msg = if (r.error != null) {
+                            stringResource(R.string.import_error, r.error)
+                        } else {
+                            stringResource(
+                                R.string.import_result,
+                                Num.int(r.added, locale),
+                                Num.int(r.duplicates, locale),
+                                Num.int(r.rejected, locale),
+                            )
+                        }
+                        Text(
+                            msg,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (ok) c.ok else if (r.error != null) c.err else c.warn,
+                        )
+                    }
+                } else if (mode == ImportMode.Psiphon) {
+                    Text(
+                        stringResource(R.string.psiphon_profile_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.muted,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Segmented(
+                        options = PsiphonScheme.entries,
+                        selected = psiphonScheme,
+                        onSelect = { psiphonScheme = it },
+                        label = {
+                            stringResource(
+                                if (it == PsiphonScheme.Psiphon) {
+                                    R.string.psiphon_scheme_psiphon
+                                } else {
+                                    R.string.psiphon_scheme_aether
+                                },
+                            )
+                        },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    ZeroTextField(
+                        value = profileName,
+                        onValueChange = { profileName = it; result = null },
+                        placeholder = stringResource(R.string.psiphon_profile_name),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    ZeroTextField(
+                        value = serverEntries,
+                        onValueChange = { serverEntries = it; result = null },
+                        placeholder = stringResource(R.string.psiphon_server_entries),
+                        singleLine = false,
+                        minLines = 4,
+                        maxLines = 8,
+                        imeAction = ImeAction.Default,
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    ZeroTextField(
+                        value = serverListUrl,
+                        onValueChange = { serverListUrl = it; result = null },
+                        placeholder = stringResource(R.string.psiphon_server_list_url),
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Next,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    ZeroTextField(
+                        value = signaturePublicKey,
+                        onValueChange = { signaturePublicKey = it; result = null },
+                        placeholder = stringResource(R.string.psiphon_signature_key),
+                        singleLine = true,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    ZeroTextField(
+                        value = upstreamProxyUrl,
+                        onValueChange = { upstreamProxyUrl = it; result = null },
+                        placeholder = stringResource(R.string.psiphon_upstream_proxy),
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Next,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    ZeroTextField(
+                        value = egressRegion,
+                        onValueChange = { egressRegion = it; result = null },
+                        placeholder = stringResource(R.string.psiphon_egress_region),
+                        singleLine = true,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    PrimaryButton(
+                        stringResource(R.string.psiphon_create_profile),
+                        {
+                            busy = true
+                            scope.launch {
+                                val link = psiphonProfileLink(
+                                    psiphonScheme,
+                                    profileName,
+                                    serverEntries,
+                                    serverListUrl,
+                                    signaturePublicKey,
+                                    upstreamProxyUrl,
+                                    egressRegion,
+                                )
+                                result = onImport(link)
+                                busy = false
+                            }
+                        },
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy && signaturePublicKey.isNotBlank() &&
+                            (serverEntries.isNotBlank() || serverListUrl.isNotBlank()),
+                        loading = busy,
+                    )
+                    result?.let { r ->
+                        Spacer(Modifier.height(12.dp))
+                        val msg = if (r.error != null) {
+                            stringResource(R.string.import_error, r.error)
+                        } else {
+                            stringResource(
+                                R.string.import_result,
+                                Num.int(r.added, locale),
+                                Num.int(r.duplicates, locale),
+                                Num.int(r.rejected, locale),
+                            )
+                        }
+                        Text(
+                            msg,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (r.error != null) c.err else if (r.added > 0) c.ok else c.warn,
+                        )
+                    }
+                } else if (mode == ImportMode.Links) {
                     ZeroTextField(
                         value = text,
                         onValueChange = { text = it; result = null },

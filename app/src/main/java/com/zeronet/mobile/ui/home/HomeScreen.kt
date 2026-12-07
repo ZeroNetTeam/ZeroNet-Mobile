@@ -271,12 +271,17 @@ private fun StatusLine(state: HomeState, onRetry: () -> Unit, modifier: Modifier
                 val p = conn.progress
                 // A later way of the recommended mode says which way it is trying.
                 val way = when (p.method) {
+                    "known" -> R.string.way_known
+                    "search" -> R.string.way_search
                     "warp" -> R.string.way_warp
                     "disguise" -> R.string.way_disguise
                     "open" -> R.string.way_open
                     else -> null
                 }
-                if (way != null) stringResource(way) else when (p.stage) {
+                // A way is named while it has nothing to count yet. Once the
+                // search reports candidates, the counts say more than the name
+                // of the way they came from.
+                if (way != null && p.candidates == 0) stringResource(way) else when (p.stage) {
                     DiscoveryStage.History -> stringResource(R.string.stage_history)
                     DiscoveryStage.Fetch -> stringResource(R.string.stage_fetch)
                     DiscoveryStage.Parse -> stringResource(R.string.stage_parse, Num.grouped(p.candidates.toLong(), locale))

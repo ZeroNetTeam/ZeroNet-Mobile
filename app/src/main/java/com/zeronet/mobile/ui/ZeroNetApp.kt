@@ -43,7 +43,7 @@ import com.zeronet.mobile.ui.update.UpdateSheet
 fun ZeroNetApp(
     controller: AppController,
     showOnboarding: Boolean,
-    onOnboardingFinished: () -> Unit,
+    onOnboardingFinished: (connect: Boolean) -> Unit,
     onThemeResolved: (dark: Boolean) -> Unit,
 ) {
     val settings by controller.settings.settings.collectAsStateWithLifecycle()
