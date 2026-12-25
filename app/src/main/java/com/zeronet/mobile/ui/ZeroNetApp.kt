@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zeronet.mobile.model.ConnectionProfile
 import com.zeronet.mobile.model.MotionLevel
+import com.zeronet.mobile.model.UiStyle
 import com.zeronet.mobile.ui.components.rememberGlassAllowed
 import com.zeronet.mobile.ui.effects.GamingIntro
 import com.zeronet.mobile.ui.home.HomeRoute
@@ -33,6 +34,7 @@ import com.zeronet.mobile.ui.theme.ZeroTheme
 import com.zeronet.mobile.ui.theme.ZeroMotion
 import com.zeronet.mobile.ui.update.UpdateActions
 import com.zeronet.mobile.ui.update.UpdateSheet
+import com.zeronet.mobile.ui.v2rayng.V2RayNgRoot
 
 /**
  * The whole app: theme from settings, first-run onboarding, then the four
@@ -76,7 +78,16 @@ fun ZeroNetApp(
                             OnboardingRoute(onFinished = onOnboardingFinished)
                         }
                     } else {
-                        MainTabs(controller)
+                        AnimatedContent(
+                            targetState = settings.uiStyle,
+                            transitionSpec = { fadeIn(tween(ZeroMotion.ms(200))) togetherWith fadeOut(tween(ZeroMotion.ms(140))) },
+                            label = "ui_style",
+                        ) { style ->
+                            when (style) {
+                                UiStyle.ZeroNet -> MainTabs(controller)
+                                UiStyle.V2RayNg -> V2RayNgRoot(controller)
+                            }
+                        }
                     }
                 }
                 // Over every tab and the bottom bar: gaming mode is switched on

@@ -688,4 +688,24 @@
     <string name="gaming_on_title">حالت گیمینگ روشن شد</string>
     <string name="gaming_on_note">بهترین پینگ، امنیت کمتر: سرورهای ضعیف‌تر و UDP مجاز است.</string>
     <string name="mars_words">در حال اتصال از مریخ، ممکن است کمی طول بکشد</string>
+    <string name="settings_ui_style">سبک رابط کاربری</string>
+    <string name="settings_ui_style_hint">جابه‌جایی بین ظاهر زیرونت و v2rayNG بدون قطع اتصال</string>
+    <string name="v2rayng_auto_title">خودکار / سریع‌ترین</string>
+    <string name="v2rayng_auto_subtitle">زیرونت سریع‌ترین سرورهای سالم را انتخاب و متعادل می‌کند</string>
+    <string name="v2rayng_group_all">همه</string>
+    <string name="v2rayng_group_fastest">خودکار</string>
+    <string name="v2rayng_group_mine">سرورهای من</string>
+    <string name="v2rayng_import_clipboard">افزودن از کلیپ‌بورد</string>
+    <string name="v2rayng_import_manual">ورود دستی / QR / لینک</string>
+    <string name="v2rayng_add_subscription">افزودن ساب‌اسکریپشن</string>
+    <string name="v2rayng_free_warp">ساخت اکانت رایگان WARP</string>
+    <string name="v2rayng_sort_default">مرتب‌سازی: پیش‌فرض</string>
+    <string name="v2rayng_sort_delay">مرتب‌سازی: سریع‌ترین</string>
+    <string name="v2rayng_sort_name">مرتب‌سازی: نام</string>
+    <string name="v2rayng_switch_zeronet">تغییر به ظاهر زیرونت</string>
+    <string name="v2rayng_tap_to_test">برای تست لمس کنید</string>
+    <string name="v2rayng_menu_profiles">پروفایل‌ها</string>
+    <string name="v2rayng_menu_subscriptions">ورود و اشتراک‌ها</string>
+    <string name="v2rayng_menu_diagnostics">عیب‌یابی</string>
+    <string name="v2rayng_empty">پروفایلی در این گروه نیست</string>
 </resources>

@@ -664,4 +664,24 @@
         <item quantity="one">%d kural</item>
         <item quantity="other">%d kural</item>
     </plurals>
+    <string name="settings_ui_style">Arayüz stili</string>
+    <string name="settings_ui_style_hint">Bağlantıyı kesmeden ZeroNet ve v2rayNG görünümü arasında geçiş yapın</string>
+    <string name="v2rayng_auto_title">Otomatik / En hızlı</string>
+    <string name="v2rayng_auto_subtitle">ZeroNet en hızlı çalışan sunucuları seçer ve dengeler</string>
+    <string name="v2rayng_group_all">Tümü</string>
+    <string name="v2rayng_group_fastest">Oto</string>
+    <string name="v2rayng_group_mine">Benim</string>
+    <string name="v2rayng_import_clipboard">Panodan içe aktar</string>
+    <string name="v2rayng_import_manual">İçe aktar / QR / Manuel</string>
+    <string name="v2rayng_add_subscription">Abonelik ekle</string>
+    <string name="v2rayng_free_warp">Ücretsiz WARP hesabı</string>
+    <string name="v2rayng_sort_default">Sırala: Varsayılan</string>
+    <string name="v2rayng_sort_delay">Sırala: En hızlı</string>
+    <string name="v2rayng_sort_name">Sırala: Ad</string>
+    <string name="v2rayng_switch_zeronet">ZeroNet arayüzüne geç</string>
+    <string name="v2rayng_tap_to_test">Test için dokunun</string>
+    <string name="v2rayng_menu_profiles">Profiller</string>
+    <string name="v2rayng_menu_subscriptions">İçe Aktarma ve Abonelikler</string>
+    <string name="v2rayng_menu_diagnostics">Tanılama</string>
+    <string name="v2rayng_empty">Bu grupta profil yok</string>
 </resources>

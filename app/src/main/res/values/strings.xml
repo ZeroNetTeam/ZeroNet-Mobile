@@ -690,4 +690,28 @@
     <string name="gaming_on_title">Gaming mode on</string>
     <string name="gaming_on_note">Best ping, less security: weaker servers and UDP are allowed.</string>
     <string name="mars_words">Connecting from Mars, might take a moment</string>
+
+    <!-- UI style & v2rayNG layout -->
+    <string name="ui_style_zeronet" translatable="false">ZeroNet</string>
+    <string name="ui_style_v2rayng" translatable="false">v2rayNG</string>
+    <string name="settings_ui_style">Interface style</string>
+    <string name="settings_ui_style_hint">Switch between ZeroNet and v2rayNG layout without disconnecting</string>
+    <string name="v2rayng_auto_title">Auto / Fastest</string>
+    <string name="v2rayng_auto_subtitle">ZeroNet picks and balances the fastest working servers</string>
+    <string name="v2rayng_group_all">All</string>
+    <string name="v2rayng_group_fastest">Auto</string>
+    <string name="v2rayng_group_mine">Mine</string>
+    <string name="v2rayng_import_clipboard">Import from clipboard</string>
+    <string name="v2rayng_import_manual">Import / QR / Manual</string>
+    <string name="v2rayng_add_subscription">Add subscription</string>
+    <string name="v2rayng_free_warp">Free WARP account</string>
+    <string name="v2rayng_sort_default">Sort: Default</string>
+    <string name="v2rayng_sort_delay">Sort: Fastest first</string>
+    <string name="v2rayng_sort_name">Sort: Name</string>
+    <string name="v2rayng_switch_zeronet">Switch to ZeroNet UI</string>
+    <string name="v2rayng_tap_to_test">Tap to test</string>
+    <string name="v2rayng_menu_profiles">Profiles</string>
+    <string name="v2rayng_menu_subscriptions">Import &amp; Subscriptions</string>
+    <string name="v2rayng_menu_diagnostics">Diagnostics</string>
+    <string name="v2rayng_empty">No profiles in this group</string>
 </resources>

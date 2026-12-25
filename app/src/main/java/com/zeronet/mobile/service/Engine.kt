@@ -188,10 +188,6 @@ object Engine {
         val code = raw?.trim()?.uppercase(Locale.ROOT).orEmpty()
         return if (code.length == 2) code else ""
     }
-    private const val HEALTH_INTERVAL_MS = 45_000L
-
-    /** The monitor's sleep with the screen off and no traffic. */
-    private const val IDLE_NAP_MS = 5_000L
     /** When every server fails a health check, test again this much later before believing it. */
     private const val HEALTH_RETEST_MS = 3_000L
     /** Failed health checks in a row before a chosen config is reported as not answering. */
@@ -818,49 +814,70 @@ object Engine {
      */
     private suspend fun tryKnownFirst(network: String): Set<String> {
         val crowdName = Crowd.networkName(app, network)
-        val rankings = withContext(Dispatchers.IO) { Crowd.rankings(app, null, CROWD_FETCH_MS) }
-        val picks = rankings?.let { Crowd.picks(it, crowdName, CROWD_PICKS) }.orEmpty()
-        crowdCleanIps = rankings?.let { Crowd.cleanIps(it, crowdName) }.orEmpty().map { "${it.ip}:443" }
-        crowdFragmentFirst = rankings?.let { Crowd.fragmentFirst(it, crowdName) } ?: false
+        // Start fetching crowd rankings in the background while immediately testing
+        // local history and any cached on-disk rankings at t = 0.
+        val crowdDeferred = scope.async(Dispatchers.IO) { Crowd.rankings(app, null, CROWD_FETCH_MS) }
+        val cachedRankings = withContext(Dispatchers.IO) { Crowd.cachedRankings(app) }
+        val cachedPicks = cachedRankings?.let { Crowd.picks(it, crowdName, CROWD_PICKS) }.orEmpty()
+        crowdCleanIps = cachedRankings?.let { Crowd.cleanIps(it, crowdName) }.orEmpty().map { "${it.ip}:443" }
+        crowdFragmentFirst = cachedRankings?.let { Crowd.fragmentFirst(it, crowdName) } ?: false
+
         val history = withContext(Dispatchers.IO) { store.historyLinks(network, 12) }
-        val links = (history + picks.map { it.link }).distinct()
-        if (links.isEmpty()) return emptySet()
-
-        val items = JSONObject(ZrayNative.parseLinks(links.joinToString("\n"))).optJSONArray("items") ?: JSONArray()
-        // A server that failed its test recently is not asked again.
         val forgotten = withContext(Dispatchers.IO) { store.forgottenKeys() }
-        val parsed = List(items.length()) { Server.fromLinkInfo(items.getJSONObject(it), Server.SOURCE_FEED_PREFIX + "crowd") }
-            .filter { it.key !in forgotten }
-        // A server already stored keeps its record: its source says whether it is the user's own.
-        val stored = withContext(Dispatchers.IO) { store.byKeys(parsed.map { it.key }) }.associateBy { it.key }
-        val candidates = parsed.map { stored[it.key] ?: it }.distinctBy { it.key }
-            .filter { suits(it, settings.profile) && !it.excluded }
-        if (candidates.isEmpty()) return parsed.map { it.key }.toSet()
-        val byKey = candidates.associateBy { it.key }
-        EngineLog.i("trying ${candidates.size} known servers first: ${history.size} from this network's history, ${picks.size} from other users on $crowdName")
+        val testedKeys = HashSet<String>()
 
-        val tested = HashMap<String, Int>()
-        testServers(candidates, timeoutMs = 4000, concurrency = candidates.size) { key, delay, error ->
-            val server = byKey[key] ?: return@testServers
-            tested[key] = delay
-            noteCrowd(server, delay)
-            withContext(Dispatchers.IO) {
-                if (delay >= 0 && key !in stored) store.upsert(listOf(server.copy(delayMs = delay)))
-                store.recordResult(key, delay, network, error)
+        suspend fun probeLinks(links: List<String>, label: String) {
+            val distinct = links.distinct()
+            if (distinct.isEmpty()) return
+            val items = JSONObject(ZrayNative.parseLinks(distinct.joinToString("\n"))).optJSONArray("items") ?: JSONArray()
+            val parsed = List(items.length()) { Server.fromLinkInfo(items.getJSONObject(it), Server.SOURCE_FEED_PREFIX + "crowd") }
+                .filter { it.key !in forgotten && it.key !in testedKeys }
+            parsed.forEach { testedKeys += it.key }
+            val stored = withContext(Dispatchers.IO) { store.byKeys(parsed.map { it.key }) }.associateBy { it.key }
+            val candidates = parsed.map { stored[it.key] ?: it }.distinctBy { it.key }
+                .filter { suits(it, settings.profile) && !it.excluded }
+            if (candidates.isEmpty()) return
+            val byKey = candidates.associateBy { it.key }
+            EngineLog.i("trying ${candidates.size} known servers ($label) on $crowdName")
+
+            val tested = HashMap<String, Int>()
+            testServers(candidates, timeoutMs = 4000, concurrency = candidates.size) { key, delay, error ->
+                val server = byKey[key] ?: return@testServers
+                tested[key] = delay
+                noteCrowd(server, delay)
+                withContext(Dispatchers.IO) {
+                    if (delay >= 0 && key !in stored) store.upsert(listOf(server.copy(delayMs = delay)))
+                    store.recordResult(key, delay, network, error)
+                }
+                if (delay < 0) return@testServers
+                if (pool.none { it.server.key == key }) pool += Alive(server.copy(delayMs = delay), delay)
+                pool.sortBy { it.delayMs }
+                if (!running) {
+                    publish(ConnState.Connecting(server))
+                    if (!bringUp()) throw BringUpFailed()
+                } else if (pool.size <= linksInConfig(settings.profile)) {
+                    reloadPool()
+                }
             }
-            if (delay < 0) return@testServers
-            if (pool.none { it.server.key == key }) pool += Alive(server.copy(delayMs = delay), delay)
-            pool.sortBy { it.delayMs }
-            if (!running) {
-                publish(ConnState.Connecting(server))
-                if (!bringUp()) throw BringUpFailed()
-            } else if (pool.size <= linksInConfig(settings.profile)) {
-                reloadPool()
-            }
+            forgetDead(tested)
         }
-        forgetDead(tested)
+
+        probeLinks(history + cachedPicks.map { it.link }, "${history.size} history, ${cachedPicks.size} cached")
+
+        if (!running || pool.size < stopDiscoveryAt(settings.profile)) {
+            val freshRankings = crowdDeferred.await()
+            if (freshRankings != null) {
+                crowdCleanIps = Crowd.cleanIps(freshRankings, crowdName).map { "${it.ip}:443" }
+                crowdFragmentFirst = Crowd.fragmentFirst(freshRankings, crowdName)
+                val freshPicks = Crowd.picks(freshRankings, crowdName, CROWD_PICKS)
+                probeLinks(freshPicks.map { it.link }, "${freshPicks.size} crowd")
+            }
+        } else {
+            crowdDeferred.cancel()
+        }
+
         serversChanged.tryEmit(Unit)
-        return parsed.map { it.key }.toSet()
+        return testedKeys
     }
 
     /** Remember a public server's test result for the crowd report. Never the user's own configs. */
@@ -1274,20 +1291,18 @@ object Engine {
         val upHistory = ArrayDeque<Long>(60)
         var tick = 0L
         var clock = 0L
-        var nextHealthAt = HEALTH_INTERVAL_MS
-        var napMs = 1000L
+        var nextHealthAt = BatteryPolicy.ACTIVE_HEALTH_INTERVAL_MS
+        var napMs = BatteryPolicy.ACTIVE_NAP_MS
+        var idleStreak = 0
         val power = app.getSystemService(PowerManager::class.java)
         while (currentCoroutineContext().isActive && running) {
-            // Sleep one second, or less when a network change asks for a health check now.
+            // Sleep one second, or longer when screen-off and idle; wake immediately on healthNow.
             val slept = SystemClock.elapsedRealtime()
             val forced = withTimeoutOrNull(napMs) { healthNow.receive() } != null
             val seconds = ((SystemClock.elapsedRealtime() - slept + 500) / 1000).coerceAtLeast(1)
             clock += seconds * 1000
             tick++
             val interactive = power?.isInteractive ?: true
-            // The counters are cheap atomic reads; they are read even with the
-            // screen off so a background download still feeds the slow/stall
-            // decision. Only the notification is gated on the screen.
             val raw = ZrayNative.stats()
             if (raw != null) {
                 val o = JSONObject(raw)
@@ -1296,25 +1311,32 @@ object Engine {
                 val sessions = o.optInt("sessions", 0)
                 val upRate = (up - lastUp).coerceAtLeast(0) / seconds
                 val downRate = (down - lastDown).coerceAtLeast(0) / seconds
-                // With the screen off and nothing moving there is nothing to
-                // watch for each second: wake every few seconds instead, and
-                // go back to every second the moment a byte moves.
-                napMs = if (!interactive && upRate + downRate == 0L) IDLE_NAP_MS else 1000L
+                val activeBytes = upRate + downRate > 0L
+                idleStreak = if (interactive || activeBytes || sessions > 0) 0 else idleStreak + 1
+                napMs = BatteryPolicy.nextNapMs(interactive, activeBytes, sessions, idleStreak)
                 lastUp = up; lastDown = down
                 if (downHistory.size == 60) downHistory.removeFirst()
                 if (upHistory.size == 60) upHistory.removeFirst()
                 downHistory.addLast(downRate); upHistory.addLast(upRate)
                 o.optJSONObject("race")?.let { race.value = Ipc.raceFromJson(it) }
-                val next = TrafficStats(upRate, downRate, up, down, downHistory.toList(), upHistory.toList(), o.optString("cdn"))
                 o.optJSONArray("methods")?.takeIf { it.length() > 0 }?.let { reportMethods(it, NetworkIdentity.current(app) ?: network) }
-                stats.value = next
-                if (interactive && tick % 2 == 0L) host?.onStats(next)
-                if (upRate + downRate > 0) lastTrafficAt = System.currentTimeMillis()
+                if (BatteryPolicy.shouldEmitStats(interactive, clients.get(), activeBytes)) {
+                    val next = TrafficStats(upRate, downRate, up, down, downHistory.toList(), upHistory.toList(), o.optString("cdn"))
+                    stats.value = next
+                    if (interactive && tick % 2 == 0L) host?.onStats(next)
+                }
+                if (activeBytes) lastTrafficAt = System.currentTimeMillis()
                 maybeSwitchOnSpeed(downRate, upRate, sessions, downHistory)
                 if (settings.mode == ConnectionMode.Vpn) watchTunnelDevice(o.optBoolean("tun_lost"))
             }
+            if (forced) {
+                napMs = BatteryPolicy.ACTIVE_NAP_MS
+                idleStreak = 0
+            }
+            val idleDurationMs = (System.currentTimeMillis() - lastTrafficAt).coerceAtLeast(0L)
+            val healthInterval = BatteryPolicy.healthIntervalMs(interactive, idleDurationMs)
             if (forced || (settings.autoSwitch && clock >= nextHealthAt)) {
-                nextHealthAt = clock + HEALTH_INTERVAL_MS
+                nextHealthAt = clock + healthInterval
                 healthCheck(NetworkIdentity.current(app) ?: network)
             }
             maybeBackgroundFind(NetworkIdentity.current(app) ?: network)

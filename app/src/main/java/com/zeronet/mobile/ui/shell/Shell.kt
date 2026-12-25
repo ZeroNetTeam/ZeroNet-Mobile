@@ -261,7 +261,7 @@ private fun RowScope.BarItem(icon: ImageVector, label: String, selected: Boolean
 }
 
 @Composable
-private fun MessagePill(messages: AppMessages, modifier: Modifier) {
+fun MessagePill(messages: AppMessages, modifier: Modifier = Modifier) {
     val current = messages.current
     LaunchedEffect(current) {
         if (current != null) {

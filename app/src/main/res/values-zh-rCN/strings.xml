@@ -657,4 +657,24 @@
     <plurals name="routing_rule_count">
         <item quantity="other">%d 条规则</item>
     </plurals>
+    <string name="settings_ui_style">界面风格</string>
+    <string name="settings_ui_style_hint">在 ZeroNet 与 v2rayNG 界面间实时切换，不断开连接</string>
+    <string name="v2rayng_auto_title">自动 / 最快</string>
+    <string name="v2rayng_auto_subtitle">ZeroNet 自动挑选并负载均衡最快的可用节点</string>
+    <string name="v2rayng_group_all">全部</string>
+    <string name="v2rayng_group_fastest">自动</string>
+    <string name="v2rayng_group_mine">我的</string>
+    <string name="v2rayng_import_clipboard">从剪贴板导入</string>
+    <string name="v2rayng_import_manual">导入 / 二维码 / 手动</string>
+    <string name="v2rayng_add_subscription">添加订阅</string>
+    <string name="v2rayng_free_warp">免费 WARP 账号</string>
+    <string name="v2rayng_sort_default">排序：默认</string>
+    <string name="v2rayng_sort_delay">排序：延迟最低</string>
+    <string name="v2rayng_sort_name">排序：名称</string>
+    <string name="v2rayng_switch_zeronet">切换到 ZeroNet 界面</string>
+    <string name="v2rayng_tap_to_test">点击测试延迟</string>
+    <string name="v2rayng_menu_profiles">配置文件</string>
+    <string name="v2rayng_menu_subscriptions">导入与订阅</string>
+    <string name="v2rayng_menu_diagnostics">诊断</string>
+    <string name="v2rayng_empty">此分组暂无配置文件</string>
 </resources>

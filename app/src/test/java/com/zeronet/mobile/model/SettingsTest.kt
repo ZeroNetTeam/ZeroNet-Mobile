@@ -101,6 +101,7 @@ class SettingsTest {
             blockAds = false,
             themeMode = ThemeMode.Dark,
             palette = Palette.Arctic,
+            uiStyle = UiStyle.V2RayNg,
             dynamicColor = true,
             amoled = true,
             language = AppLanguage.Persian,
@@ -210,5 +211,12 @@ class SettingsTest {
         // Malformed or duplicate entries are dropped when read back.
         val decoded = Settings.fromJson(JSONObject("""{"trustedNetworks":["nolabel","a|One","a|Two"]}"""))
         assertEquals(listOf("a|One"), decoded.trustedNetworks)
+    }
+
+    @Test
+    fun `uiStyle defaults to ZeroNet and falls back cleanly on unknown values`() {
+        assertEquals(UiStyle.ZeroNet, Settings().uiStyle)
+        assertEquals(UiStyle.ZeroNet, Settings.fromJson(JSONObject("""{"uiStyle":"Unknown"}""")).uiStyle)
+        assertEquals(UiStyle.V2RayNg, Settings.fromJson(Settings(uiStyle = UiStyle.V2RayNg).toJson()).uiStyle)
     }
 }

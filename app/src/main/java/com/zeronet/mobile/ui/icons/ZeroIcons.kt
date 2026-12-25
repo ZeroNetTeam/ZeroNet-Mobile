@@ -178,4 +178,16 @@ object ZeroIcons {
         "M18 16.5H6l1.2-1.6a2 2 0 0 0 .4-1.2V10a4.4 4.4 0 0 1 8.8 0v3.7a2 2 0 0 0 .4 1.2L18 16.5Z",
         "M10 19.5a2.1 2.1 0 0 0 4 0",
     )
+    val Menu = icon("menu", false, "M4 6.5h16", "M4 12h16", "M4 17.5h16")
+    val MoreVert = icon(
+        "more_vert", false,
+        filled = listOf(
+            "M13.3 5.5a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0Z",
+            "M13.3 12a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0Z",
+            "M13.3 18.5a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0Z",
+        ),
+    )
+    val Play = icon("play", false, filled = listOf("M7.5 5.2v13.6L18.5 12 7.5 5.2Z"))
+    val Stop = icon("stop", false, filled = listOf("M6.5 6.5h11v11h-11Z"))
+    val Sort = icon("sort", false, "M4 7h16", "M7 12h10", "M10 17h4")
 }

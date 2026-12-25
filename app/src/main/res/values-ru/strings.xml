@@ -678,4 +678,24 @@
         <item quantity="many">%d правил</item>
         <item quantity="other">%d правила</item>
     </plurals>
+    <string name="settings_ui_style">Стиль интерфейса</string>
+    <string name="settings_ui_style_hint">Переключение между интерфейсом ZeroNet и v2rayNG без разрыва соединения</string>
+    <string name="v2rayng_auto_title">Авто / Быстрый</string>
+    <string name="v2rayng_auto_subtitle">ZeroNet выбирает и балансирует самые быстрые серверы</string>
+    <string name="v2rayng_group_all">Все</string>
+    <string name="v2rayng_group_fastest">Авто</string>
+    <string name="v2rayng_group_mine">Мои</string>
+    <string name="v2rayng_import_clipboard">Импорт из буфера</string>
+    <string name="v2rayng_import_manual">Импорт / QR / Вручную</string>
+    <string name="v2rayng_add_subscription">Добавить подписку</string>
+    <string name="v2rayng_free_warp">Бесплатный аккаунт WARP</string>
+    <string name="v2rayng_sort_default">Сортировка: по умолчанию</string>
+    <string name="v2rayng_sort_delay">Сортировка: по задержке</string>
+    <string name="v2rayng_sort_name">Сортировка: по имени</string>
+    <string name="v2rayng_switch_zeronet">Переключить на интерфейс ZeroNet</string>
+    <string name="v2rayng_tap_to_test">Нажмите для теста</string>
+    <string name="v2rayng_menu_profiles">Профили</string>
+    <string name="v2rayng_menu_subscriptions">Импорт и подписки</string>
+    <string name="v2rayng_menu_diagnostics">Диагностика</string>
+    <string name="v2rayng_empty">В этой группе нет профилей</string>
 </resources>

@@ -127,6 +127,9 @@ object Crowd {
 
     private fun read(file: File): JSONObject? = runCatching { JSONObject(file.readText()) }.getOrNull()
 
+    /** The rankings already stored on disk, if any, with no network call. */
+    fun cachedRankings(context: Context): JSONObject? = file(context).takeIf { it.exists() }?.let(::read)
+
     /** The servers others got through with on [network], best first, then the overall list. */
     fun picks(rankings: JSONObject, network: String, limit: Int): List<Pick> {
         val nets = rankings.optJSONObject("nets") ?: return emptyList()

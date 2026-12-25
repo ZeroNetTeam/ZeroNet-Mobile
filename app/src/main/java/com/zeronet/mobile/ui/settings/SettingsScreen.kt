@@ -94,6 +94,7 @@ import com.zeronet.mobile.model.SpeedFloor
 import com.zeronet.mobile.model.WarpConsent
 import com.zeronet.mobile.model.WarpOrder
 import com.zeronet.mobile.model.ThemeMode
+import com.zeronet.mobile.model.UiStyle
 import com.zeronet.mobile.ui.components.Hairline
 import com.zeronet.mobile.ui.components.IconAction
 import com.zeronet.mobile.ui.components.IconBadge
@@ -275,7 +276,7 @@ private val EVASION_KEYS = intArrayOf(
     R.string.settings_remote_dns, R.string.settings_block_ads, R.string.kw_evasion,
 )
 private val APPEARANCE_KEYS = intArrayOf(
-    R.string.settings_appearance, R.string.settings_palette, R.string.settings_theme_mode, R.string.settings_amoled,
+    R.string.settings_appearance, R.string.settings_ui_style, R.string.settings_palette, R.string.settings_theme_mode, R.string.settings_amoled,
     R.string.settings_dynamic, R.string.settings_language, R.string.settings_motion, R.string.kw_appearance,
 )
 private val PRIVACY_KEYS = intArrayOf(R.string.settings_privacy, R.string.settings_logs, R.string.settings_share_results, R.string.settings_clear_history, R.string.kw_privacy)
@@ -1002,6 +1003,26 @@ private fun AppearanceCard(state: SettingsUiState, q: SettingsQuery, actions: Se
     val s = state.settings
     val f = CardFilter(q, R.string.settings_appearance, R.string.kw_appearance)
     SettingsCard(ZeroIcons.Palette, stringResource(R.string.settings_appearance)) {
+        if (f.show(R.string.settings_ui_style)) {
+            LabeledBlock(
+                stringResource(R.string.settings_ui_style),
+                subtitle = stringResource(R.string.settings_ui_style_hint),
+            ) {
+                Segmented(
+                    UiStyle.entries,
+                    s.uiStyle,
+                    { v -> actions.onChange { it.copy(uiStyle = v) } },
+                    label = {
+                        stringResource(
+                            when (it) {
+                                UiStyle.ZeroNet -> R.string.ui_style_zeronet
+                                UiStyle.V2RayNg -> R.string.ui_style_v2rayng
+                            },
+                        )
+                    },
+                )
+            }
+        }
         if (f.show(R.string.settings_palette)) {
             LabeledBlock(stringResource(R.string.settings_palette), subtitle = if (s.dynamicColor && state.dynamicColorAvailable) stringResource(R.string.settings_palette_dynamic_note) else null) {
                 Row(

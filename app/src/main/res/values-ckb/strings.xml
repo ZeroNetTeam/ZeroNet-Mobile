@@ -666,4 +666,24 @@
         <item quantity="one">%d یاسا</item>
         <item quantity="other">%d یاسا</item>
     </plurals>
+    <string name="settings_ui_style">شێوازی ڕووکار</string>
+    <string name="settings_ui_style_hint">گۆڕین لە نێوان ڕووکاری ZeroNet و v2rayNG بەبێ پچڕانی پەیوەندی</string>
+    <string name="v2rayng_auto_title">خۆکار / خێراترین</string>
+    <string name="v2rayng_auto_subtitle">ZeroNet خێراترین سێرڤەرە کاراکان هەڵدەبژێرێت و هاوسەنگیان دەکات</string>
+    <string name="v2rayng_group_all">هەمووی</string>
+    <string name="v2rayng_group_fastest">خۆکار</string>
+    <string name="v2rayng_group_mine">سێرڤەرەکانم</string>
+    <string name="v2rayng_import_clipboard">هاوردەکردن لە کلیپبۆرد</string>
+    <string name="v2rayng_import_manual">هاوردەکردن / QR / دەستی</string>
+    <string name="v2rayng_add_subscription">زیادکردنی بەشداریکردن</string>
+    <string name="v2rayng_free_warp">هەژماری خۆڕایی WARP</string>
+    <string name="v2rayng_sort_default">ڕیزکردن: بنەڕەت</string>
+    <string name="v2rayng_sort_delay">ڕیزکردن: خێراترین</string>
+    <string name="v2rayng_sort_name">ڕیزکردن: ناو</string>
+    <string name="v2rayng_switch_zeronet">گۆڕین بۆ ڕووکاری ZeroNet</string>
+    <string name="v2rayng_tap_to_test">بۆ تاقیکردنەوە داگرە</string>
+    <string name="v2rayng_menu_profiles">پڕۆفایلەکان</string>
+    <string name="v2rayng_menu_subscriptions">هاوردەکردن و بەشداریکردنەکان</string>
+    <string name="v2rayng_menu_diagnostics">پشکنین</string>
+    <string name="v2rayng_empty">هیچ پڕۆفایلێک لەم گرووپەدا نییە</string>
 </resources>

@@ -101,6 +101,7 @@ enum class SpeedFloor(val mbps: Int) {
 
 enum class ThemeMode { System, Light, Dark }
 enum class Palette { GoldenDark, Nightshade, Arctic, Sakura, Paper, Contrast }
+enum class UiStyle { ZeroNet, V2RayNg }
 enum class MotionLevel { Full, Reduced }
 enum class AppLanguage { System, English, Persian, Azerbaijani, Kurdish, Arabic, Russian, Turkish, Chinese }
 enum class RemoteDns { Auto, Cloudflare, Google, Quad9, AdGuard }
@@ -211,6 +212,7 @@ data class Settings(
     // Appearance
     val themeMode: ThemeMode = ThemeMode.System,
     val palette: Palette = Palette.GoldenDark,
+    val uiStyle: UiStyle = UiStyle.ZeroNet,
     val dynamicColor: Boolean = false,
     val amoled: Boolean = false,
     val language: AppLanguage = AppLanguage.System,
@@ -296,6 +298,7 @@ data class Settings(
         .put("blockAds", blockAds)
         .put("themeMode", themeMode.name)
         .put("palette", palette.name)
+        .put("uiStyle", uiStyle.name)
         .put("dynamicColor", dynamicColor)
         .put("amoled", amoled)
         .put("language", language.name)
@@ -376,6 +379,7 @@ data class Settings(
                 blockAds = o.optBoolean("blockAds", d.blockAds),
                 themeMode = o.enumOr("themeMode", d.themeMode),
                 palette = o.enumOr("palette", d.palette),
+                uiStyle = o.enumOr("uiStyle", d.uiStyle),
                 dynamicColor = o.optBoolean("dynamicColor", d.dynamicColor),
                 amoled = o.optBoolean("amoled", d.amoled),
                 language = o.enumOr("language", d.language),

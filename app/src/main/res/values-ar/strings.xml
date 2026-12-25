@@ -692,4 +692,24 @@
         <item quantity="many">%d قاعدة</item>
         <item quantity="other">%d قاعدة</item>
     </plurals>
+    <string name="settings_ui_style">نمط الواجهة</string>
+    <string name="settings_ui_style_hint">التبديل بين تصميم ZeroNet و v2rayNG دون قطع الاتصال</string>
+    <string name="v2rayng_auto_title">تلقائي / الأسرع</string>
+    <string name="v2rayng_auto_subtitle">يختار ZeroNet أسرع الخوادم العاملة ويوازن بينها</string>
+    <string name="v2rayng_group_all">الكل</string>
+    <string name="v2rayng_group_fastest">تلقائي</string>
+    <string name="v2rayng_group_mine">خوادمي</string>
+    <string name="v2rayng_import_clipboard">استيراد من الحافظة</string>
+    <string name="v2rayng_import_manual">استيراد / QR / يدوي</string>
+    <string name="v2rayng_add_subscription">إضافة اشتراك</string>
+    <string name="v2rayng_free_warp">حساب WARP مجاني</string>
+    <string name="v2rayng_sort_default">الترتيب: افتراضي</string>
+    <string name="v2rayng_sort_delay">الترتيب: الأسرع أولاً</string>
+    <string name="v2rayng_sort_name">الترتيب: الاسم</string>
+    <string name="v2rayng_switch_zeronet">التبديل إلى واجهة ZeroNet</string>
+    <string name="v2rayng_tap_to_test">انقر للاختبار</string>
+    <string name="v2rayng_menu_profiles">الملفات</string>
+    <string name="v2rayng_menu_subscriptions">الاستيراد والاشتراكات</string>
+    <string name="v2rayng_menu_diagnostics">التشخيص</string>
+    <string name="v2rayng_empty">لا توجد ملفات في هذه المجموعة</string>
 </resources>
