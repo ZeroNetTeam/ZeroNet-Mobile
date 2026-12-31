@@ -117,6 +117,40 @@ int32_t zray_stop(void);
 /** Traffic counters as JSON, or NULL if nothing is running. */
 char *zray_stats_json(void);
 
+/* --------------------------------------------------------------- engines */
+
+/**
+ * Canonical JSON catalog of all 31 ZeroNet engine IDs (auto + 25 visible
+ * manual rows + 5 folded chains/variants). Release with zray_string_free.
+ */
+char *zray_engines_catalog_json(void);
+
+/**
+ * Validate one engine's fields inside an EngineBundleConfig JSON document.
+ * Returns a JSON array of human-readable error strings (empty array if valid).
+ * Release with zray_string_free.
+ */
+char *zray_validate_engine_config(const char *config_json, const char *engine_id);
+
+/**
+ * Status snapshot JSON covering all 30 concrete engines with support_tier and
+ * configured flags derived from config_json. Release with zray_string_free.
+ */
+char *zray_engine_status_json(const char *config_json);
+
+/**
+ * Ordered JSON array of engine IDs that Auto will try on network_key
+ * (fast-start ahead of slow-start, configured-only). Release with zray_string_free.
+ */
+char *zray_plan_auto_attempts(const char *config_json, const char *network_key);
+
+/**
+ * Compile one concrete engine from an EngineBundleConfig JSON document into a
+ * validated runtime configuration JSON. Returns NULL on error (see zray_last_error).
+ * Release with zray_string_free.
+ */
+char *zray_compile_engine_config(const char *config_json, const char *engine_id);
+
 #ifdef __cplusplus
 }
 #endif

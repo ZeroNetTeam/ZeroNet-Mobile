@@ -90,7 +90,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class Tab { Home, Servers, Scanner, Settings }
+enum class Tab { Home, Engines, Servers, Scanner, Settings }
 
 /** Transient one-line confirmations ("Copied") shown above the bottom bar. */
 @Stable
@@ -216,6 +216,7 @@ private fun BottomBar(tab: Tab, onTab: (Tab) -> Unit, haze: HazeState, modifier:
             BarItem(
                 icon = when (t) {
                     Tab.Home -> ZeroIcons.Home
+                    Tab.Engines -> com.zeronet.mobile.ui.engines.EngineIcons.Layers
                     Tab.Servers -> ZeroIcons.Globe
                     Tab.Scanner -> ZeroIcons.Radar
                     Tab.Settings -> ZeroIcons.Settings
@@ -223,6 +224,7 @@ private fun BottomBar(tab: Tab, onTab: (Tab) -> Unit, haze: HazeState, modifier:
                 label = stringResource(
                     when (t) {
                         Tab.Home -> R.string.tab_home
+                        Tab.Engines -> R.string.tab_engines
                         Tab.Servers -> R.string.tab_servers
                         Tab.Scanner -> R.string.tab_scanner
                         Tab.Settings -> R.string.tab_settings

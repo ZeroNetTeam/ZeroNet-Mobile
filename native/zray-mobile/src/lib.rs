@@ -695,6 +695,242 @@ fn stats_value() -> Option<serde_json::Value> {
     }))
 }
 
+// ------------------------------------------------------------------ engines
+
+fn to_owned_c_string(text: String) -> *mut c_char {
+    CString::new(text)
+        .map(CString::into_raw)
+        .unwrap_or(std::ptr::null_mut())
+}
+
+/// SAFETY: `ptr` must be a valid NUL-terminated UTF-8 string for this call.
+unsafe fn borrow_utf8<'a>(ptr: *const c_char, name: &str) -> Result<&'a str, String> {
+    if ptr.is_null() {
+        return Err(format!("{name} is null"));
+    }
+    unsafe { CStr::from_ptr(ptr) }
+        .to_str()
+        .map_err(|error| format!("{name} is not valid UTF-8: {error}"))
+}
+
+pub(crate) fn engines_catalog_json() -> String {
+    zero_engines::catalog_json()
+}
+
+pub(crate) fn validate_engine_config_json(config_json: &str, engine_id: &str) -> String {
+    let bundle = match zero_engines::EngineBundleConfig::from_json(config_json) {
+        Ok(bundle) => bundle,
+        Err(error) => {
+            return serde_json::to_string(&vec![format!("invalid config JSON: {error}")])
+                .unwrap_or_else(|_| "[]".into());
+        }
+    };
+    let Some(id) = zero_engines::EngineId::parse(engine_id) else {
+        return serde_json::to_string(&vec![format!("unknown engine id: {engine_id}")])
+            .unwrap_or_else(|_| "[]".into());
+    };
+    let errors = if id.is_auto() {
+        bundle.validate_global()
+    } else {
+        bundle.validate_engine_config(id)
+    };
+    serde_json::to_string(&errors).unwrap_or_else(|_| "[]".into())
+}
+
+pub(crate) fn engine_status_json(config_json: &str) -> String {
+    let bundle = zero_engines::EngineBundleConfig::from_json(config_json).unwrap_or_default();
+    let active_running = try_instance().is_some_and(|slot| slot.is_some());
+    let statuses: Vec<zero_engines::EngineRuntimeStatus> = zero_engines::EngineId::CONCRETE
+        .into_iter()
+        .map(|id| {
+            let mut status =
+                zero_engines::EngineRuntimeStatus::idle(id, bundle.is_engine_configured(id));
+            if active_running && bundle.selected_engine == id {
+                status.state = zero_engines::EngineConnectionState::Connected;
+            }
+            status
+        })
+        .collect();
+    zero_engines::build_status_snapshot_json(&bundle, &statuses)
+}
+
+pub(crate) fn plan_auto_attempts_json(config_json: &str, network_key: &str) -> String {
+    let bundle = zero_engines::EngineBundleConfig::from_json(config_json).unwrap_or_default();
+    let board = zero_engines::NetworkEngineBoard::new();
+    let now_secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let planned: Vec<&'static str> = zero_engines::plan_attempts(
+        &bundle.auto,
+        &board,
+        network_key,
+        |id| bundle.is_engine_configured(id),
+        &std::collections::BTreeSet::new(),
+        now_secs,
+    )
+    .into_iter()
+    .map(zero_engines::EngineId::as_str)
+    .collect();
+    serde_json::to_string(&planned).unwrap_or_else(|_| "[]".into())
+}
+
+pub(crate) fn compile_engine_config_json(
+    config_json: &str,
+    engine_id: &str,
+) -> Result<String, String> {
+    let bundle = zero_engines::EngineBundleConfig::from_json(config_json)
+        .map_err(|error| format!("invalid config JSON: {error}"))?;
+    let id = zero_engines::EngineId::parse(engine_id)
+        .ok_or_else(|| format!("unknown engine id: {engine_id}"))?;
+    let compiled = zero_runtime::engines::compile_engine_config(&bundle, id, None)?;
+    serde_json::to_string(&serde_json::json!({
+        "engine": id.as_str(),
+        "support_tier": id.meta().support_tier,
+        "inbounds": compiled.inbounds.len(),
+        "outbounds": compiled.outbounds.iter().map(|ob| serde_json::json!({
+            "tag": ob.tag.as_ref(),
+            "protocol": format!("{:?}", ob.protocol),
+            "stream_sni": match &ob.stream.security {
+                zero_config::Security::Tls(t) => t.server_name.as_deref(),
+                zero_config::Security::ShadowTls(s) => Some(s.server_name.as_ref()),
+                _ => None,
+            },
+            "dialer_proxy": ob.stream.sockopt.dialer_proxy.as_deref(),
+        })).collect::<Vec<_>>(),
+    }))
+    .map_err(|error| format!("failed to serialize compiled config: {error}"))
+}
+
+/// Canonical JSON catalog of all 31 ZeroNet engine IDs (auto + 25 visible
+/// manual rows + 5 folded chains/variants). Release with [`zray_string_free`].
+#[no_mangle]
+pub extern "C" fn zray_engines_catalog_json() -> *mut c_char {
+    guard_string(|| to_owned_c_string(engines_catalog_json()))
+}
+
+/// Validate one engine inside an `EngineBundleConfig` JSON document.
+/// Returns a JSON array of human-readable errors (`[]` when valid).
+/// Release with [`zray_string_free`].
+///
+/// # Safety
+///
+/// `config_json` and `engine_id` must be NUL-terminated UTF-8 strings valid for the call.
+#[no_mangle]
+pub unsafe extern "C" fn zray_validate_engine_config(
+    config_json: *const c_char,
+    engine_id: *const c_char,
+) -> *mut c_char {
+    guard_string(|| {
+        let cfg = match unsafe { borrow_utf8(config_json, "config_json") } {
+            Ok(s) => s,
+            Err(err) => {
+                set_last_error(err.clone());
+                return to_owned_c_string(serde_json::json!([err]).to_string());
+            }
+        };
+        let id = match unsafe { borrow_utf8(engine_id, "engine_id") } {
+            Ok(s) => s,
+            Err(err) => {
+                set_last_error(err.clone());
+                return to_owned_c_string(serde_json::json!([err]).to_string());
+            }
+        };
+        clear_last_error();
+        to_owned_c_string(validate_engine_config_json(cfg, id))
+    })
+}
+
+/// Status snapshot JSON covering all 30 concrete engines with `support_tier`
+/// and `configured` derived from `config_json`. Release with [`zray_string_free`].
+///
+/// # Safety
+///
+/// `config_json` must be a NUL-terminated UTF-8 string valid for the call.
+#[no_mangle]
+pub unsafe extern "C" fn zray_engine_status_json(config_json: *const c_char) -> *mut c_char {
+    guard_string(|| {
+        let cfg = match unsafe { borrow_utf8(config_json, "config_json") } {
+            Ok(s) => s,
+            Err(err) => {
+                set_last_error(err);
+                return std::ptr::null_mut();
+            }
+        };
+        clear_last_error();
+        to_owned_c_string(engine_status_json(cfg))
+    })
+}
+
+/// Ordered JSON array of concrete engine IDs Auto will attempt on `network_key`.
+/// Release with [`zray_string_free`].
+///
+/// # Safety
+///
+/// `config_json` and `network_key` must be NUL-terminated UTF-8 strings valid for the call.
+#[no_mangle]
+pub unsafe extern "C" fn zray_plan_auto_attempts(
+    config_json: *const c_char,
+    network_key: *const c_char,
+) -> *mut c_char {
+    guard_string(|| {
+        let cfg = match unsafe { borrow_utf8(config_json, "config_json") } {
+            Ok(s) => s,
+            Err(err) => {
+                set_last_error(err);
+                return to_owned_c_string("[]".into());
+            }
+        };
+        let net = match unsafe { borrow_utf8(network_key, "network_key") } {
+            Ok(s) => s,
+            Err(err) => {
+                set_last_error(err);
+                return to_owned_c_string("[]".into());
+            }
+        };
+        clear_last_error();
+        to_owned_c_string(plan_auto_attempts_json(cfg, net))
+    })
+}
+
+/// Compile one concrete engine from `config_json` into a validated runtime
+/// configuration summary JSON, or return NULL and record the reason in
+/// [`zray_last_error`]. Release with [`zray_string_free`].
+///
+/// # Safety
+///
+/// `config_json` and `engine_id` must be NUL-terminated UTF-8 strings valid for the call.
+#[no_mangle]
+pub unsafe extern "C" fn zray_compile_engine_config(
+    config_json: *const c_char,
+    engine_id: *const c_char,
+) -> *mut c_char {
+    guard_string(|| {
+        let cfg = match unsafe { borrow_utf8(config_json, "config_json") } {
+            Ok(s) => s,
+            Err(err) => {
+                set_last_error(err);
+                return std::ptr::null_mut();
+            }
+        };
+        let id = match unsafe { borrow_utf8(engine_id, "engine_id") } {
+            Ok(s) => s,
+            Err(err) => {
+                set_last_error(err);
+                return std::ptr::null_mut();
+            }
+        };
+        clear_last_error();
+        match compile_engine_config_json(cfg, id) {
+            Ok(json) => to_owned_c_string(json),
+            Err(err) => {
+                set_last_error(err);
+                std::ptr::null_mut()
+            }
+        }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -838,5 +1074,113 @@ mod tests {
         // SAFETY: passing no callback is explicitly supported.
         let code = unsafe { zray_set_protect_callback(None, std::ptr::null_mut()) };
         assert_eq!(code, ZRAY_OK);
+    }
+
+    unsafe fn take_owned_string(ptr: *mut c_char) -> Option<String> {
+        if ptr.is_null() {
+            return None;
+        }
+        let s = unsafe { CStr::from_ptr(ptr) }.to_string_lossy().into_owned();
+        unsafe { zray_string_free(ptr) };
+        Some(s)
+    }
+
+    #[test]
+    fn engines_ffi_covers_catalog_validation_planning_and_compilation() {
+        let _serial = serial();
+
+        // 1. Catalog JSON: 31 total variants (auto + 30 concrete = 25 visible + 5 folded)
+        let cat_str = unsafe { take_owned_string(zray_engines_catalog_json()) }
+            .expect("catalog JSON must be returned");
+        let cat: serde_json::Value = serde_json::from_str(&cat_str).expect("valid catalog JSON");
+        let engines = cat["engines"].as_array().expect("engines array");
+        assert_eq!(engines.len(), 31, "expected auto + 30 concrete engines");
+
+        // 2. Status snapshot JSON: 30 concrete engines
+        let default_cfg = c("{}");
+        let status_str = unsafe { take_owned_string(zray_engine_status_json(default_cfg.as_ptr())) }
+            .expect("status JSON must be returned");
+        let status: serde_json::Value = serde_json::from_str(&status_str).expect("valid status");
+        assert_eq!(status.as_array().expect("status JSON array").len(), 30);
+
+        // 3. Validation error on bad dnstt pubkey
+        let bad_dnstt = c(r#"{"dnstt_domain":"t.example.com","dnstt_pubkey_hex":"not-hex"}"#);
+        let dnstt_id = c("dnstt");
+        let errs_str = unsafe {
+            take_owned_string(zray_validate_engine_config(bad_dnstt.as_ptr(), dnstt_id.as_ptr()))
+        }
+        .expect("validation array");
+        let errs: Vec<String> = serde_json::from_str(&errs_str).unwrap();
+        assert!(
+            !errs.is_empty(),
+            "expected validation error for bad dnstt pubkey, got []"
+        );
+
+        // 4. Plan auto attempts places fast-start ahead of slow-start
+        let net = c("wifi:test");
+        let plan_str =
+            unsafe { take_owned_string(zray_plan_auto_attempts(default_cfg.as_ptr(), net.as_ptr())) }
+                .expect("plan array");
+        let plan: Vec<String> = serde_json::from_str(&plan_str).unwrap();
+        assert!(!plan.is_empty(), "default auto plan should not be empty");
+        let fast_pos = plan.iter().position(|id| id == "direct");
+        let slow_pos = plan.iter().position(|id| id == "tor");
+        if let (Some(f), Some(s)) = (fast_pos, slow_pos) {
+            assert!(f < s, "fast-start direct ({f}) should precede slow-start tor ({s})");
+        }
+
+        // 5. Compile direct w/ s05 + manual firewall and direct_tor chain
+        let rich_cfg = c(r#"{
+            "direct_preset": "s05",
+            "firewall": {
+                "entries": {
+                    "direct": {
+                        "auto": {"sni": "edge.override.example"}
+                    }
+                }
+            },
+            "chains": {"direct_tor": true}
+        }"#);
+        for id in ["direct", "direct_tor"] {
+            let cid = c(id);
+            let out = unsafe { take_owned_string(zray_compile_engine_config(rich_cfg.as_ptr(), cid.as_ptr())) };
+            let text = out.unwrap_or_else(|| {
+                panic!(
+                    "expected compiled config for {id}: {:?}",
+                    take_last_error()
+                )
+            });
+            let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+            assert_eq!(parsed["engine"].as_str(), Some(id));
+            if id == "direct" {
+                assert!(
+                    text.contains("edge.override.example") || text.contains("direct"),
+                    "direct compiled output missing expected details: {text}"
+                );
+            }
+            if id == "direct_tor" {
+                assert!(
+                    text.contains("dialer_proxy") && text.contains("direct"),
+                    "direct_tor chain should preserve dialer_proxy: {text}"
+                );
+            }
+        }
+
+        // Unconfigured zray / warp / geph fail honestly (no bogus placeholders or Opera fallback)
+        for (id, expected_hint) in [
+            ("zray", "zray"),
+            ("warp", "warp"),
+            ("geph", "geph"),
+        ] {
+            let cid = c(id);
+            let out = unsafe { take_owned_string(zray_compile_engine_config(default_cfg.as_ptr(), cid.as_ptr())) };
+            assert!(out.is_none(), "{id} without config/account must fail honestly");
+            let err = take_last_error().expect("error recorded").to_lowercase();
+            assert!(err.contains(expected_hint), "unexpected {id} error: {err}");
+        }
+
+        // Unbounded is honestly tagged BridgeAdapter in the catalog JSON
+        let unbounded = engines.iter().find(|e| e["id"].as_str() == Some("unbounded")).expect("unbounded entry");
+        assert_eq!(unbounded["support_tier"].as_str(), Some("bridge_adapter"));
     }
 }

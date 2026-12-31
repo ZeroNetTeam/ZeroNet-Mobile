@@ -60,6 +60,17 @@ object ZrayNative {
     @JvmStatic external fun serverJob(requestJson: String, listener: NativeListener): Long
     @JvmStatic external fun cancel(handle: Long)
 
+    /** Canonical JSON catalog of all 31 ZeroNet engine IDs (auto + 25 visible + 5 folded). */
+    @JvmStatic external fun enginesCatalogJson(): String
+    /** Validate one engine in an `EngineBundleConfig` JSON document; returns JSON array of errors. */
+    @JvmStatic external fun validateEngineConfig(configJson: String, engineId: String): String
+    /** Status snapshot JSON of all 30 concrete engines with `support_tier` and `configured`. */
+    @JvmStatic external fun engineStatusJson(configJson: String): String
+    /** Ordered JSON array of engine IDs Auto will try on `networkKey`. */
+    @JvmStatic external fun planAutoAttempts(configJson: String, networkKey: String): String
+    /** Compile one concrete engine from `EngineBundleConfig` JSON into validated runtime config JSON. */
+    @JvmStatic external fun compileEngineConfig(configJson: String, engineId: String): String
+
     /** Called from Rust for every outbound socket Zray opens. */
     @JvmStatic
     fun protect(fd: Int): Boolean = SocketProtection.protect(fd)

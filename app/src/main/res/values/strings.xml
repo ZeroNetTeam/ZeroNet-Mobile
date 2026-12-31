@@ -19,6 +19,7 @@
 
     <!-- Tabs -->
     <string name="tab_home">Home</string>
+    <string name="tab_engines">Engines</string>
     <string name="tab_servers">Servers</string>
     <string name="tab_scanner">Scanner</string>
     <string name="tab_settings">Settings</string>
@@ -714,4 +715,94 @@
     <string name="v2rayng_menu_subscriptions">Import &amp; Subscriptions</string>
     <string name="v2rayng_menu_diagnostics">Diagnostics</string>
     <string name="v2rayng_empty">No profiles in this group</string>
+
+    <!-- Engines UI -->
+    <string name="engines_subtitle">An engine is how ZeroNet gets past filtering. Keep Auto if unsure.</string>
+    <string name="engines_auto_title" translatable="false">Auto</string>
+    <string name="engines_smart_auto">Smart Auto</string>
+    <string name="engines_auto_subtitle">Tries engines in order and remembers the best one for each network.</string>
+    <string name="engines_auto_order_options">Auto order &amp; options</string>
+    <string name="engines_auto_empty">No engines included in Auto</string>
+    <string name="engines_recommended">Recommended</string>
+    <string name="engines_connected">Connected</string>
+    <string name="engines_status_selected">Selected</string>
+    <string name="engines_status_ready">Ready</string>
+    <string name="engines_status_tool">Tool</string>
+    <string name="engines_badge_bridge">Bridge</string>
+    <string name="engines_badge_chain">Chain</string>
+    <string name="engines_manual_section">Manual selection</string>
+    <string name="engines_tools_section">Smart &amp; Tools</string>
+    <string name="engines_tool_flux" translatable="false">Flux</string>
+    <string name="engines_tool_flux_sub">Smart route racing across countries and IP versions per network</string>
+    <string name="engines_tool_scanner">Clean IP scanner</string>
+    <string name="engines_tool_scanner_sub">Find reachable Cloudflare edge IPs on your current network</string>
+    <string name="engines_tool_gamedns">Game DNS</string>
+    <string name="engines_tool_gamedns_sub">Fast gaming DNS racer and local UDP proxy for lower ping</string>
+    <string name="engines_disconnect_first">Disconnect first to switch engines</string>
+    <string name="engines_view_list">List view</string>
+    <string name="engines_view_grid">Grid view</string>
+    <string name="engines_cat_all">All</string>
+    <string name="engines_cat_builtin">Built-in</string>
+    <string name="engines_cat_config">Config</string>
+    <string name="engines_cat_stealth">Stealth</string>
+    <string name="engines_cat_relay">Relay</string>
+    <string name="engines_cat_pool">Pool</string>
+
+    <!-- Home Engine card -->
+    <string name="home_engine_title">Connection engine</string>
+    <string name="home_engine_action">Choose engine</string>
+    <string name="home_engine_connected_via">Connected via: %1$s</string>
+    <string name="home_engine_auto_hint">Auto · ZeroNet picks the best engine</string>
+    <string name="home_engine_manual_hint">Manual engine selection</string>
+
+    <!-- Auto settings -->
+    <string name="auto_settings_title">Auto order &amp; options</string>
+    <string name="auto_settings_subtitle">Engine trial order and recovery behavior</string>
+    <string name="auto_master_title">Enable Auto</string>
+    <string name="auto_master_sub">Automatically pick the best working engine on every connect</string>
+    <string name="auto_options_section">Smart options</string>
+    <string name="auto_opt_memory">Engine memory per network</string>
+    <string name="auto_opt_memory_sub">Prefer the best engine for each Wi-Fi or mobile carrier and demote repeated failures</string>
+    <string name="auto_opt_race">Smart Auto: engine race</string>
+    <string name="auto_opt_race_sub">Race eligible engines in parallel and connect with the first one that passes</string>
+    <string name="auto_opt_learn">Learn order</string>
+    <string name="auto_opt_learn_sub">Gradually reorder engines based on local success rate and latency</string>
+    <string name="auto_opt_reconnect">Auto-reconnect</string>
+    <string name="auto_opt_reconnect_sub">Reconnect automatically if live tunnel health checks fail repeatedly</string>
+    <string name="auto_opt_failover">Automatic failover</string>
+    <string name="auto_opt_failover_sub">Switch cleanly to the next healthy engine if the current one stops answering</string>
+    <string name="auto_opt_exit_rotation">Automatic exit rotation</string>
+    <string name="auto_opt_exit_rotation_sub">Rotate exit nodes periodically when supported by the active engine</string>
+    <string name="auto_order_section">Trial order (%1$d/%2$d active)</string>
+    <string name="auto_order_footer">Disabled engines are skipped by Auto. Use the arrows to adjust priority across all 30 modes.</string>
+
+    <!-- Engine detail & manual firewall -->
+    <string name="engines_bridge_note">%1$s uses a bridge/adapter integration. Configure an account, token, or external peer before connecting.</string>
+    <string name="engines_apply_next_connect">Changes apply on the next connection.</string>
+    <string name="engines_auto_membership">Auto participation</string>
+    <string name="engines_include_in_auto">Include in Auto</string>
+    <string name="engines_include_in_auto_sub">Allow Auto to try this engine on this device</string>
+    <string name="chain_title_warp">Chain</string>
+    <string name="chain_title_under">Chain under</string>
+    <string name="chain_title_direct">Chain over Direct</string>
+    <string name="chain_title_lantern">Lantern backend</string>
+    <string name="chain_footer_generic">Selecting %1$s in the Engines list runs this chained mode.</string>
+    <string name="engine_cfg_title">Engine configuration</string>
+    <string name="engine_cfg_shaping">TLS shaping preset</string>
+    <string name="engine_cfg_shaping_footer">ClientHello recipes s01–s12 are compiled into ZeroNet’s Rust evasion layer.</string>
+    <string name="fw_section_title">Manual firewall</string>
+    <string name="fw_section_footer">Empty fields keep the engine default. Overrides apply on the next connection.</string>
+    <string name="fw_sni_title">Firewall domain (SNI)</string>
+    <string name="fw_sni_hint">Override the TLS server name shown to your carrier filter. Leave empty for default.</string>
+    <string name="fw_resolver_title">Resolver address</string>
+    <string name="fw_resolver_hint">Custom DNS resolver IP or hostname. Protocol (UDP/DoT/DoH) follows the setting above.</string>
+    <string name="fw_endpoint_title">Server address &amp; port</string>
+    <string name="fw_endpoint_hint">Optional fixed endpoint tried first for this engine (IPv4, IPv6, or domain).</string>
+    <string name="fw_custom_set">Custom override set</string>
+    <string name="fw_engine_default">Engine default</string>
+    <string name="fw_host_label">Address (IP or domain)</string>
+    <string name="fw_resolver_label">Resolver (IP or domain)</string>
+    <string name="fw_port_label">Port</string>
+    <string name="fw_reset">Reset</string>
+    <string name="fw_err_sni">Enter a valid domain like example.com (no https:// or path).</string>
 </resources>

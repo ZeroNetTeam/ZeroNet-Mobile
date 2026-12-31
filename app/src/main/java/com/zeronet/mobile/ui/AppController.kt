@@ -14,6 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.zeronet.mobile.R
 import com.zeronet.mobile.client.EngineClient
 import com.zeronet.mobile.client.ServerRepository
+import com.zeronet.mobile.data.EngineStore
 import com.zeronet.mobile.data.SettingsStore
 import com.zeronet.mobile.model.ConnState
 import com.zeronet.mobile.model.ConnectTarget
@@ -62,6 +63,7 @@ class AppController(
     val platform: PlatformActions,
 ) {
     val engine: EngineClient = EngineClient.get(context)
+    val engines: EngineStore = EngineStore.get(context)
     val servers: ServerRepository = ServerRepository.get(context)
     val settings: SettingsStore = SettingsStore.get(context)
     val messages = AppMessages()

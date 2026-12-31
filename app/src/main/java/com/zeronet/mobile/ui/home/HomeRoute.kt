@@ -69,6 +69,8 @@ fun HomeRoute() {
     val settings by controller.settings.settings.collectAsStateWithLifecycle()
     val servers by controller.servers.servers.collectAsStateWithLifecycle()
     val subscriptions by controller.servers.subscriptions.collectAsStateWithLifecycle()
+    val engineSettings by controller.engines.settings.collectAsStateWithLifecycle()
+    val engineRuntime by controller.engines.runtime.collectAsStateWithLifecycle()
     val target = remember(settings.lastTarget) { ConnectTarget.decode(settings.lastTarget) }
     val groups by produceState(emptyList<CountryGroup>(), servers) {
         value = withContext(Dispatchers.Default) { groupByCountry(servers) }
@@ -99,6 +101,11 @@ fun HomeRoute() {
             targetSubscriptionDelay = targetSubscriptions.filter { it.bestDelay >= 0 }.minOfOrNull { it.bestDelay } ?: -1,
             profile = settings.profile,
             race = race,
+            selectedEngineLabel = com.zeronet.mobile.model.EngineCatalog.titleFor(
+                if (engineSettings.autoEnabled) com.zeronet.mobile.model.EngineCatalog.AUTO_ID else engineSettings.selectedId,
+            ),
+            activeEngineLabel = engineRuntime.activeEngineId?.let { com.zeronet.mobile.model.EngineCatalog.titleFor(it) },
+            engineAutoEnabled = engineSettings.autoEnabled,
         ),
         onOrbClick = controller::toggle,
         onRetry = {
@@ -106,6 +113,7 @@ fun HomeRoute() {
             if (failed?.reason == FailReason.ServerUnavailable) controller.selectTarget(ConnectTarget.Fastest) else controller.connect()
         },
         onPickServer = { picker = true },
+        onPickEngine = { controller.tab = com.zeronet.mobile.ui.shell.Tab.Engines },
     )
 
     ServerPickerSheet(

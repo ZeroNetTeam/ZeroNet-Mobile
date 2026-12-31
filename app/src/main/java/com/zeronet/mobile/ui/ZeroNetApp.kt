@@ -21,6 +21,7 @@ import com.zeronet.mobile.model.MotionLevel
 import com.zeronet.mobile.model.UiStyle
 import com.zeronet.mobile.ui.components.rememberGlassAllowed
 import com.zeronet.mobile.ui.effects.GamingIntro
+import com.zeronet.mobile.ui.engines.EnginesRoute
 import com.zeronet.mobile.ui.home.HomeRoute
 import com.zeronet.mobile.ui.onboarding.OnboardingRoute
 import com.zeronet.mobile.ui.scanner.ScannerRoute
@@ -106,6 +107,7 @@ private fun MainTabs(controller: AppController) {
         TabHost(controller.tab) { tab ->
             when (tab) {
                 Tab.Home -> HomeRoute()
+                Tab.Engines -> EnginesRoute(onOpenScanner = { controller.tab = Tab.Scanner })
                 Tab.Servers -> ServersRoute()
                 Tab.Scanner -> ScannerRoute()
                 Tab.Settings -> SettingsRoute()

@@ -88,6 +88,8 @@ import com.zeronet.mobile.ui.components.OverlayLayer
 import com.zeronet.mobile.ui.components.Segmented
 import com.zeronet.mobile.ui.components.ZeroTextField
 import com.zeronet.mobile.ui.icons.ZeroIcons
+import com.zeronet.mobile.ui.engines.EngineIcons
+import com.zeronet.mobile.ui.engines.EnginesRoute
 import com.zeronet.mobile.ui.myserver.MyServerSheet
 import com.zeronet.mobile.ui.scanner.ScannerRoute
 import com.zeronet.mobile.ui.servers.ImportSheet
@@ -112,7 +114,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
 
-private enum class V2RayNgPage { Profiles, Scanner, Settings }
+private enum class V2RayNgPage { Profiles, Engines, Scanner, Settings }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -308,6 +310,26 @@ fun V2RayNgRoot(controller: AppController) {
                                     controller.servers.setFavorite(key, favorite)
                                 },
                             )
+                        }
+                        V2RayNgPage.Engines -> {
+                            Scaffold(
+                                containerColor = c.bg,
+                                topBar = {
+                                    TopAppBar(
+                                        title = { Text(stringResource(R.string.tab_engines), color = c.text) },
+                                        navigationIcon = {
+                                            IconButton(onClick = { page = V2RayNgPage.Profiles }) {
+                                                Icon(ZeroIcons.Back, contentDescription = null, tint = c.text)
+                                            }
+                                        },
+                                        colors = TopAppBarDefaults.topAppBarColors(containerColor = c.surface),
+                                    )
+                                },
+                            ) { pad ->
+                                Box(Modifier.fillMaxSize().padding(pad)) {
+                                    EnginesRoute(onOpenScanner = { page = V2RayNgPage.Scanner })
+                                }
+                            }
                         }
                         V2RayNgPage.Scanner -> {
                             Scaffold(
@@ -639,6 +661,14 @@ private fun V2RayNgDrawerContent(
             selected = currentPage == V2RayNgPage.Profiles,
             onClick = { onSelectPage(V2RayNgPage.Profiles) },
             icon = { Icon(ZeroIcons.Globe, null) },
+            colors = itemColors,
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
+        NavigationDrawerItem(
+            label = { Text(stringResource(R.string.tab_engines)) },
+            selected = currentPage == V2RayNgPage.Engines,
+            onClick = { onSelectPage(V2RayNgPage.Engines) },
+            icon = { Icon(EngineIcons.Layers, null) },
             colors = itemColors,
             modifier = Modifier.padding(horizontal = 12.dp),
         )

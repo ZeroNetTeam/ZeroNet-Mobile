@@ -1134,6 +1134,109 @@ pub extern "system" fn Java_com_zeronet_mobile_core_ZrayNative_cancel<'local>(
     )
 }
 
+/// `enginesCatalogJson(): String`
+#[no_mangle]
+pub extern "system" fn Java_com_zeronet_mobile_core_ZrayNative_enginesCatalogJson<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+) -> jstring {
+    let text = contained("enginesCatalogJson", || "{}".into(), crate::engines_catalog_json);
+    java_string(&mut env, &text)
+}
+
+/// `validateEngineConfig(configJson, engineId): String`
+#[no_mangle]
+pub extern "system" fn Java_com_zeronet_mobile_core_ZrayNative_validateEngineConfig<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    config_json: JString<'local>,
+    engine_id: JString<'local>,
+) -> jstring {
+    let text = contained(
+        "validateEngineConfig",
+        || r#"["native validation panicked"]"#.into(),
+        || {
+            let cfg = match read_string(&mut env, &config_json) {
+                Ok(v) => v,
+                Err(e) => return serde_json::json!([e]).to_string(),
+            };
+            let id = match read_string(&mut env, &engine_id) {
+                Ok(v) => v,
+                Err(e) => return serde_json::json!([e]).to_string(),
+            };
+            crate::validate_engine_config_json(&cfg, &id)
+        },
+    );
+    java_string(&mut env, &text)
+}
+
+/// `engineStatusJson(configJson): String`
+#[no_mangle]
+pub extern "system" fn Java_com_zeronet_mobile_core_ZrayNative_engineStatusJson<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    config_json: JString<'local>,
+) -> jstring {
+    let text = contained(
+        "engineStatusJson",
+        || "[]".into(),
+        || {
+            let cfg = read_string(&mut env, &config_json).unwrap_or_else(|_| "{}".into());
+            crate::engine_status_json(&cfg)
+        },
+    );
+    java_string(&mut env, &text)
+}
+
+/// `planAutoAttempts(configJson, networkKey): String`
+#[no_mangle]
+pub extern "system" fn Java_com_zeronet_mobile_core_ZrayNative_planAutoAttempts<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    config_json: JString<'local>,
+    network_key: JString<'local>,
+) -> jstring {
+    let text = contained(
+        "planAutoAttempts",
+        || "[]".into(),
+        || {
+            let cfg = read_string(&mut env, &config_json).unwrap_or_else(|_| "{}".into());
+            let net = read_string(&mut env, &network_key).unwrap_or_default();
+            crate::plan_auto_attempts_json(&cfg, &net)
+        },
+    );
+    java_string(&mut env, &text)
+}
+
+/// `compileEngineConfig(configJson, engineId): String`
+#[no_mangle]
+pub extern "system" fn Java_com_zeronet_mobile_core_ZrayNative_compileEngineConfig<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    config_json: JString<'local>,
+    engine_id: JString<'local>,
+) -> jstring {
+    let text = contained(
+        "compileEngineConfig",
+        || r#"{"error":"native compile panicked"}"#.into(),
+        || {
+            let cfg = match read_string(&mut env, &config_json) {
+                Ok(v) => v,
+                Err(e) => return serde_json::json!({"error": e}).to_string(),
+            };
+            let id = match read_string(&mut env, &engine_id) {
+                Ok(v) => v,
+                Err(e) => return serde_json::json!({"error": e}).to_string(),
+            };
+            match crate::compile_engine_config_json(&cfg, &id) {
+                Ok(json) => json,
+                Err(e) => serde_json::json!({"error": e}).to_string(),
+            }
+        },
+    );
+    java_string(&mut env, &text)
+}
+
 #[cfg(test)]
 mod tests {
     use super::logging::*;

@@ -107,6 +107,12 @@ data class HomeState(
     val profile: ConnectionProfile = ConnectionProfile.Normal,
     /** How the last WARP connection was made; shown while a WARP account is connected. */
     val race: com.zeronet.mobile.model.RaceState = com.zeronet.mobile.model.RaceState(),
+    /** Selected engine title ("Auto", "Zray", "MASQUE Edge", ...). */
+    val selectedEngineLabel: String = "Auto",
+    /** Active connected engine title when connected, or null. */
+    val activeEngineLabel: String? = null,
+    /** Whether Auto mode is enabled. */
+    val engineAutoEnabled: Boolean = true,
 )
 
 @Composable
@@ -115,6 +121,7 @@ fun HomeScreen(
     onOrbClick: () -> Unit,
     onRetry: () -> Unit,
     onPickServer: () -> Unit,
+    onPickEngine: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val c = ZeroTheme.colors
@@ -188,6 +195,8 @@ fun HomeScreen(
                         .padding(horizontal = 16.dp),
                 ) {
                     ServerCard(state, onPickServer)
+                    Spacer(Modifier.height(10.dp))
+                    EngineCard(state, onPickEngine)
                     AnimatedVisibility(
                         visible = conn is ConnState.Connected,
                         enter = fadeIn(tween(ZeroMotion.ms(220))) + expandVertically(Motion.standard()),
@@ -426,6 +435,59 @@ private fun ServerCard(state: HomeState, onClick: () -> Unit) {
             }
             Spacer(Modifier.width(4.dp))
             Icon(ZeroIcons.ChevronEnd, null, tint = c.muted, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun EngineCard(state: HomeState, onClick: () -> Unit) {
+    val c = ZeroTheme.colors
+    val conn = state.conn
+    val connected = conn is ConnState.Connected
+    val label = if (connected && !state.activeEngineLabel.isNullOrBlank()) {
+        state.activeEngineLabel
+    } else {
+        state.selectedEngineLabel
+    }
+    val protocol = (conn as? ConnState.Connected)?.server?.protocol?.uppercase(java.util.Locale.ROOT)
+    val subtitle = when {
+        connected && !protocol.isNullOrBlank() -> stringResource(R.string.home_engine_connected_via, "$label · $protocol")
+        connected -> stringResource(R.string.home_engine_connected_via, label)
+        state.engineAutoEnabled -> stringResource(R.string.home_engine_auto_hint)
+        else -> stringResource(R.string.home_engine_manual_hint)
+    }
+    ZeroCard(
+        onClick = onClick,
+        onClickLabel = stringResource(R.string.home_engine_action),
+        padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(
+                if (state.engineAutoEnabled) com.zeronet.mobile.ui.engines.EngineIcons.Sparkle
+                else com.zeronet.mobile.ui.engines.EngineIcons.Layers,
+                size = 38.dp,
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.home_engine_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.muted,
+                    maxLines = 1,
+                )
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (connected) c.ok else c.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (state.engineAutoEnabled && !connected) {
+                Badge(stringResource(R.string.engines_recommended), c.accent)
+                Spacer(Modifier.width(6.dp))
+            }
+            Icon(ZeroIcons.ChevronEnd, null, tint = c.muted, modifier = Modifier.size(18.dp))
         }
     }
 }

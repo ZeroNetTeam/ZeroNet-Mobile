@@ -492,6 +492,12 @@ dependencies = [
 
 [[package]]
 name = "const-oid"
+version = "0.9.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8"
+
+[[package]]
+name = "const-oid"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
@@ -636,6 +642,22 @@ dependencies = [
 
 [[package]]
 name = "curve25519-dalek"
+version = "4.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00ec63202285a38b173f6a32e4d8accb41002d00329bffad4e59b9f2741dc8e2"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "curve25519-dalek-derive",
+ "digest 0.10.7",
+ "fiat-crypto 0.2.9",
+ "rustc_version",
+ "subtle",
+ "zeroize",
+]
+
+[[package]]
+name = "curve25519-dalek"
 version = "5.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
@@ -644,7 +666,7 @@ dependencies = [
  "cpufeatures 0.3.1",
  "curve25519-dalek-derive",
  "digest 0.11.3",
- "fiat-crypto",
+ "fiat-crypto 0.3.0",
  "rand_core 0.10.1",
  "rustc_version",
  "subtle",
@@ -735,11 +757,21 @@ dependencies = [
 
 [[package]]
 name = "der"
+version = "0.7.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e7c1832837b905bbfb5101e07cc24c8deddf52f93225eee6ead5f4d63d53ddcb"
+dependencies = [
+ "const-oid 0.9.6",
+ "zeroize",
+]
+
+[[package]]
+name = "der"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a878c850e9e421b20262e9b41f9c860e4785fa07541c266b62ff9d1ef998a80a"
 dependencies = [
- "const-oid",
+ "const-oid 0.10.2",
  "pem-rfc7468",
  "zeroize",
 ]
@@ -771,7 +803,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
 dependencies = [
  "block-buffer 0.12.1",
- "const-oid",
+ "const-oid 0.10.2",
  "crypto-common 0.2.2",
  "ctutils",
 ]
@@ -799,13 +831,23 @@ version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c0681a4fc24c767085329728d8dfba959af91228aa4610cca4f8ce317ba46ae0"
 dependencies = [
- "der",
+ "der 0.8.2",
  "digest 0.11.3",
  "elliptic-curve",
  "rfc6979",
- "signature",
- "spki",
+ "signature 3.0.0",
+ "spki 0.8.0",
  "zeroize",
+]
+
+[[package]]
+name = "ed25519"
+version = "2.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53"
+dependencies = [
+ "pkcs8 0.10.2",
+ "signature 2.2.0",
 ]
 
 [[package]]
@@ -814,8 +856,23 @@ version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29fcf32e6c73d1079f83ab4d782de2d81620346a5f38c6237a86a22f8368980a"
 dependencies = [
- "pkcs8",
- "signature",
+ "pkcs8 0.11.0",
+ "signature 3.0.0",
+]
+
+[[package]]
+name = "ed25519-dalek"
+version = "2.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9"
+dependencies = [
+ "curve25519-dalek 4.1.4",
+ "ed25519 2.2.3",
+ "rand_core 0.6.4",
+ "serde",
+ "sha2 0.10.9",
+ "subtle",
+ "zeroize",
 ]
 
 [[package]]
@@ -824,12 +881,12 @@ version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
 dependencies = [
- "curve25519-dalek",
- "ed25519",
+ "curve25519-dalek 5.1.0",
+ "ed25519 3.0.0",
  "rand_core 0.10.1",
  "serde",
  "sha2 0.11.0",
- "signature",
+ "signature 3.0.0",
  "subtle",
  "zeroize",
 ]
@@ -849,7 +906,7 @@ dependencies = [
  "hkdf 0.13.0",
  "hybrid-array",
  "pem-rfc7468",
- "pkcs8",
+ "pkcs8 0.11.0",
  "rand_core 0.10.1",
  "sec1",
  "subtle",
@@ -908,6 +965,12 @@ dependencies = [
  "rand_core 0.10.1",
  "subtle",
 ]
+
+[[package]]
+name = "fiat-crypto"
+version = "0.2.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
 
 [[package]]
 name = "fiat-crypto"
@@ -1057,6 +1120,7 @@ version = "1.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "337d46834ee672ab3e48caca2cb0c78cc174fb12b3a68d0d88f99a0519a5e36e"
 dependencies = [
+ "generic-array 0.14.7",
  "rustversion",
  "typenum",
 ]
@@ -1189,9 +1253,9 @@ checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
 name = "heapless"
-version = "0.9.4"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "411fdef4df93751117bd9ef8caa0e7f99c65dafec5bd84313eb8e2fdd75e32f2"
+checksum = "0bfb9eb618601c89945a70e254898da93b13be0388091d42117462b265bb3fad"
 dependencies = [
  "hash32",
  "stable_deref_trait",
@@ -1667,14 +1731,14 @@ version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "add6b9d92e496f16f4526d68ff29da1483aba4b119baeab8bed3b9e3544a6f3d"
 dependencies = [
- "const-oid",
+ "const-oid 0.10.2",
  "crypto-common 0.2.2",
  "ctutils",
  "hybrid-array",
  "module-lattice",
- "pkcs8",
+ "pkcs8 0.11.0",
  "shake",
- "signature",
+ "signature 3.0.0",
 ]
 
 [[package]]
@@ -1686,7 +1750,7 @@ dependencies = [
  "hybrid-array",
  "kem",
  "module-lattice",
- "pkcs8",
+ "pkcs8 0.11.0",
  "rand_core 0.10.1",
  "sha3 0.11.0",
 ]
@@ -1705,7 +1769,7 @@ dependencies = [
 [[package]]
 name = "netstack-smoltcp"
 version = "0.2.4"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "etherparse",
  "futures",
@@ -1807,7 +1871,7 @@ checksum = "d17b851e6b3e378ab4ecb07fa2ed23f4d15f075735f8fec9fa1e7bdce5f8301f"
 dependencies = [
  "ecdsa",
  "elliptic-curve",
- "fiat-crypto",
+ "fiat-crypto 0.3.0",
  "primefield",
  "primeorder",
  "sha2 0.11.0",
@@ -1926,8 +1990,8 @@ version = "0.8.0-rc.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "986d2e952779af96ea048f160fd9194e1751b4faea78bcf3ceb456efe008088e"
 dependencies = [
- "der",
- "spki",
+ "der 0.8.2",
+ "spki 0.8.0",
 ]
 
 [[package]]
@@ -1939,12 +2003,22 @@ dependencies = [
  "aes 0.9.3",
  "aes-gcm 0.11.1",
  "cbc",
- "der",
+ "der 0.8.2",
  "pbkdf2",
  "rand_core 0.10.1",
  "scrypt",
  "sha2 0.11.0",
- "spki",
+ "spki 0.8.0",
+]
+
+[[package]]
+name = "pkcs8"
+version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7"
+dependencies = [
+ "der 0.7.10",
+ "spki 0.7.3",
 ]
 
 [[package]]
@@ -1953,10 +2027,10 @@ version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "451913da69c775a56034ea8d9003d27ee8948e12443eae7c038ba100a4f21cb7"
 dependencies = [
- "der",
+ "der 0.8.2",
  "pkcs5",
  "rand_core 0.10.1",
- "spki",
+ "spki 0.8.0",
 ]
 
 [[package]]
@@ -2085,7 +2159,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash",
  "rustls",
- "socket2 0.5.10",
+ "socket2 0.6.5",
  "thiserror 2.0.20",
  "tokio",
  "tracing",
@@ -2123,7 +2197,7 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.5.10",
+ "socket2 0.6.5",
  "tracing",
  "windows-sys 0.61.2",
 ]
@@ -2277,24 +2351,24 @@ version = "0.10.0-rc.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "30b2aa4ba0d89f73d1e332df05be0eeab8840351c36ca5654341dfdb57bb3caf"
 dependencies = [
- "const-oid",
+ "const-oid 0.10.2",
  "crypto-bigint",
  "crypto-primes",
  "digest 0.11.3",
  "pkcs1",
- "pkcs8",
+ "pkcs8 0.11.0",
  "rand_core 0.10.1",
  "sha2 0.11.0",
- "signature",
- "spki",
+ "signature 3.0.0",
+ "spki 0.8.0",
  "zeroize",
 ]
 
 [[package]]
 name = "russh"
-version = "0.65.1"
+version = "0.64.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94be3d86c71b9ed220a675c405e35c7a02565a009bf8da2e9cc13a700320a5c5"
+checksum = "ba61e87b9ec9a39a59a6bbed4c0b8ff7fb07073405b24a767a1f2c8560ac8f58"
 dependencies = [
  "aes 0.9.3",
  "bitflags 2.13.2",
@@ -2305,13 +2379,13 @@ dependencies = [
  "cipher 0.5.2",
  "crypto-bigint",
  "ctr 0.10.1",
- "curve25519-dalek",
+ "curve25519-dalek 5.1.0",
  "data-encoding",
  "delegate",
- "der",
+ "der 0.8.2",
  "digest 0.11.3",
  "ecdsa",
- "ed25519-dalek",
+ "ed25519-dalek 3.0.0",
  "elliptic-curve",
  "enum_dispatch",
  "futures",
@@ -2334,7 +2408,7 @@ dependencies = [
  "pbkdf2",
  "pkcs1",
  "pkcs5",
- "pkcs8",
+ "pkcs8 0.11.0",
  "polyval 0.7.3",
  "rand 0.10.2",
  "rand_core 0.10.1",
@@ -2348,8 +2422,8 @@ dependencies = [
  "sha1 0.11.0",
  "sha2 0.11.0",
  "sha3 0.12.0",
- "signature",
- "spki",
+ "signature 3.0.0",
+ "spki 0.8.0",
  "ssh-encoding",
  "ssh-key",
  "subtle",
@@ -2401,8 +2475,8 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.47"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+version = "0.23.40"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "aws-lc-rs",
  "log",
@@ -2516,7 +2590,7 @@ checksum = "d56d437c2f19203ce5f7122e507831de96f3d2d4d3be5af44a0b0a09d8a80e4d"
 dependencies = [
  "base16ct",
  "ctutils",
- "der",
+ "der 0.8.2",
  "hybrid-array",
  "subtle",
  "zeroize",
@@ -2736,6 +2810,15 @@ dependencies = [
 
 [[package]]
 name = "signature"
+version = "2.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de"
+dependencies = [
+ "rand_core 0.6.4",
+]
+
+[[package]]
+name = "signature"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5"
@@ -2764,9 +2847,9 @@ checksum = "ba467056f1b547ed52077911161fc86985becbc60e8e1857c8a144dab0def891"
 
 [[package]]
 name = "smoltcp"
-version = "0.13.1"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5f73d40463bba65efc9adc6370b56df76d563cc46e2482bba58351b4afb7535e"
+checksum = "dad095989c1533c1c266d9b1e8d70a1329dd3723c3edac6d03bbd67e7bf6f4bb"
 dependencies = [
  "bitflags 1.3.2",
  "byteorder",
@@ -2808,12 +2891,22 @@ dependencies = [
 
 [[package]]
 name = "spki"
+version = "0.7.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d"
+dependencies = [
+ "base64ct",
+ "der 0.7.10",
+]
+
+[[package]]
+name = "spki"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d9efca8738c78ee9484207732f728b1ef517bbb1833d6fc0879ca898a522f6f"
 dependencies = [
  "base64ct",
- "der",
+ "der 0.8.2",
 ]
 
 [[package]]
@@ -2864,7 +2957,7 @@ dependencies = [
  "argon2",
  "bcrypt-pbkdf",
  "ctutils",
- "ed25519-dalek",
+ "ed25519-dalek 3.0.0",
  "hex",
  "hmac 0.13.0",
  "p256",
@@ -2875,7 +2968,7 @@ dependencies = [
  "sec1",
  "sha1 0.11.0",
  "sha2 0.11.0",
- "signature",
+ "signature 3.0.0",
  "ssh-cipher",
  "ssh-encoding",
  "zeroize",
@@ -3579,9 +3672,10 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 [[package]]
 name = "x25519-dalek"
 version = "2.0.1"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c7e468321c81fb07fa7f4c636c3972b9100f0346e5b6a9f2bd0603a52f7ed277"
 dependencies = [
- "curve25519-dalek",
+ "curve25519-dalek 4.1.4",
  "rand_core 0.6.4",
  "serde",
  "zeroize",
@@ -3613,7 +3707,7 @@ dependencies = [
 [[package]]
 name = "zero-config"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "base64",
  "percent-encoding",
@@ -3631,7 +3725,7 @@ dependencies = [
 [[package]]
 name = "zero-core"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "bytes",
  "libc",
@@ -3644,12 +3738,12 @@ dependencies = [
 [[package]]
 name = "zero-discovery"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "aes-gcm 0.10.3",
  "base64",
  "blake3",
- "ed25519-dalek",
+ "ed25519-dalek 2.2.0",
  "futures",
  "hex",
  "hkdf 0.12.4",
@@ -3680,7 +3774,7 @@ dependencies = [
 [[package]]
 name = "zero-dns"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "bytes",
  "h2",
@@ -3705,9 +3799,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "zero-engines"
+version = "0.1.0"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tokio",
+ "zero-config",
+ "zero-dns",
+]
+
+[[package]]
 name = "zero-evasion"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "bytes",
  "libc",
@@ -3719,7 +3825,7 @@ dependencies = [
 [[package]]
 name = "zero-masterdns"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "bytes",
  "flate2",
@@ -3736,7 +3842,7 @@ dependencies = [
 [[package]]
 name = "zero-net"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "flate2",
  "futures",
@@ -3757,7 +3863,7 @@ dependencies = [
 [[package]]
 name = "zero-observatory"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "sha2 0.10.9",
  "zero-core",
@@ -3766,7 +3872,7 @@ dependencies = [
 [[package]]
 name = "zero-protocol"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -3798,7 +3904,7 @@ dependencies = [
 [[package]]
 name = "zero-provision"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "base64",
  "hex",
@@ -3822,11 +3928,11 @@ dependencies = [
 [[package]]
 name = "zero-psiphon"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "base64",
  "bytes",
- "ed25519-dalek",
+ "ed25519-dalek 2.2.0",
  "futures",
  "hex",
  "hkdf 0.12.4",
@@ -3856,7 +3962,7 @@ dependencies = [
 [[package]]
 name = "zero-router"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "aho-corasick",
  "ipnet",
@@ -3872,7 +3978,7 @@ dependencies = [
 [[package]]
 name = "zero-runtime"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -3897,6 +4003,7 @@ dependencies = [
  "zero-config",
  "zero-core",
  "zero-dns",
+ "zero-engines",
  "zero-evasion",
  "zero-masterdns",
  "zero-net",
@@ -3912,7 +4019,7 @@ dependencies = [
 [[package]]
 name = "zero-scanner"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "anyhow",
  "base64",
@@ -3941,14 +4048,14 @@ dependencies = [
 [[package]]
 name = "zero-security"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "aes-gcm 0.10.3",
  "base64",
  "brotli-decompressor",
  "bytes",
  "chacha20poly1305",
- "ed25519-dalek",
+ "ed25519-dalek 2.2.0",
  "hex",
  "hkdf 0.12.4",
  "hmac 0.12.1",
@@ -3974,7 +4081,7 @@ dependencies = [
 [[package]]
 name = "zero-transport"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "base64",
  "blake2 0.10.6",
@@ -4005,7 +4112,7 @@ dependencies = [
 [[package]]
 name = "zero-tun"
 version = "0.1.0"
-source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=b27aa309188adaed130ea03143b31d6dd15a8d7a#b27aa309188adaed130ea03143b31d6dd15a8d7a"
+source = "git+https://github.com/ZeroNetTeam/Zray-Core?rev=a04404da0b96c62f978e0d1eff187fdd871ed11e#a04404da0b96c62f978e0d1eff187fdd871ed11e"
 dependencies = [
  "futures",
  "libc",
@@ -4136,6 +4243,7 @@ dependencies = [
  "zero-config",
  "zero-core",
  "zero-discovery",
+ "zero-engines",
  "zero-provision",
  "zero-router",
  "zero-runtime",
